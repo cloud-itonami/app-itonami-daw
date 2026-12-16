@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,73 +34,146 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-daw under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objPluginPackage = defineObject({
+  apiName: "PluginPackage",
+  displayName: "Plugin Package",
+  pluralDisplayName: "Plugin Packages",
+  description: "A distributable audio-processing plugin artifact registered in the DAW workspace.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    packageName: str(),
+    version: str(),
+    publisherId: str(),
+    isInstalled: bool(),
+    installedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objAudioObjectBed = defineObject({
   apiName: "AudioObjectBed",
   displayName: "Audio Object Bed",
   pluralDisplayName: "Audio Object Beds",
-  description: "A spatial audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates and ADM metadata per ITU-R BS.2076-3.",
-  primaryKeyPropertyApiName: "bedId",
-  titlePropertyApiName: "bedId",
+  description: "An immersive audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates per ITU-R BS.2076-3.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    bedId: str(),
+    entityId: str(),
     bedFormat: str(),
-    normalizedCoordinates: str(),
-    admMetadata: str(),
-    sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    channelCount: int(),
+    sampleRateHz: int(),
+    admMetadataId: str(),
+    lastValidatedAt: ts(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,94 +183,25 @@ export const objPublisherTrustRecord = defineObject({
   apiName: "PublisherTrustRecord",
   displayName: "Publisher Trust Record",
   pluralDisplayName: "Publisher Trust Records",
-  description: "A trust record for a distributed publisher including signing-key fingerprint, revocation list state, and rotation history.",
-  primaryKeyPropertyApiName: "publisherId",
-  titlePropertyApiName: "publisherId",
+  description: "A trust record for a plugin publisher, including revocation list state and signing-key fingerprint.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     publisherId: str(),
     signingKeyFingerprint: str(),
-    revocationListVersion: int(),
-    issuedAt: ts(),
-    nextUpdateAt: ts(),
-    trustEnabled: bool(),
-    lastRotationAt: ts(),
-    packageId: str(),
-    rotationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPluginPackage = defineObject({
-  apiName: "PluginPackage",
-  displayName: "Plugin Package",
-  pluralDisplayName: "Plugin Packages",
-  description: "A signed plugin package with publisher provenance, signature verification status, and installation state.",
-  primaryKeyPropertyApiName: "packageId",
-  titlePropertyApiName: "packageId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    packageId: str(),
-    packageName: str(),
-    signatureVerified: bool(),
-    installedAt: ts(),
-    version: str(),
-    bedId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objWorkspaceSession = defineObject({
-  apiName: "WorkspaceSession",
-  displayName: "Workspace Session",
-  pluralDisplayName: "Workspace Sessions",
-  description: "A single-screen workspace session tracking media/render state, active route, and theme configuration.",
-  primaryKeyPropertyApiName: "sessionId",
-  titlePropertyApiName: "sessionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sessionId: str(),
-    activeRoute: str(),
-    themeId: str(),
-    mediaState: str(),
-    openedAt: ts(),
-    sourceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAssetSource = defineObject({
-  apiName: "AssetSource",
-  displayName: "Asset Source",
-  pluralDisplayName: "Asset Sources",
-  description: "A registered asset source providing media files or resources to the workspace.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sourceId: str(),
-    sourceUrl: str(),
-    sourceType: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    trustVersion: int(),
+    revocationListIssuedAt: ts(),
+    revocationListNextUpdateAt: ts(),
+    isRevoked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,207 +211,255 @@ export const objKeyRotationRecord = defineObject({
   apiName: "KeyRotationRecord",
   displayName: "Key Rotation Record",
   pluralDisplayName: "Key Rotation Records",
-  description: "A record of a compare-and-swap key rotation event for a trusted publisher, retaining retired fingerprints.",
-  primaryKeyPropertyApiName: "rotationId",
-  titlePropertyApiName: "rotationId",
+  description: "A compare-and-swap key rotation event for a trusted publisher's signing key.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    rotationId: str(),
+    entityId: str(),
     previousFingerprint: str(),
     newFingerprint: str(),
     rotatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    casMatched: bool(),
+    retainedFingerprints: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBedBelongsToSession = defineLink({
-  apiName: "bedBelongsToSession",
-  one: {
-    object: objWorkspaceSession,
-    metadata: {
-      apiName: "activeBeds",
-      displayName: "activeBeds",
-      pluralDisplayName: "activeBeds",
-      visibility: "NORMAL",
-    },
+export const objWorkspaceSession = defineObject({
+  apiName: "WorkspaceSession",
+  displayName: "Workspace Session",
+  pluralDisplayName: "Workspace Sessions",
+  description: "An active DAW workspace session tracking open state, media/render context, and plugin load status.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sessionName: str(),
+    openedAt: ts(),
+    lastActiveAt: ts(),
+    isActive: bool(),
+    renderEngine: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAudioObjectBed,
-    metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "sessionId",
 });
 
-export const linkPluginSignedByPublisher = defineLink({
-  apiName: "pluginSignedByPublisher",
+export const objAssetSource = defineObject({
+  apiName: "AssetSource",
+  displayName: "Asset Source",
+  pluralDisplayName: "Asset Sources",
+  description: "An external or local audio asset source registered for ingestion into the DAW workspace.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceUri: str(),
+    sourceType: str(),
+    format: str(),
+    ingestedAt: ts(),
+    isIngestible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPluginPackagePublisherTrust = defineLink({
+  apiName: "pluginPackagePublisherTrust",
   one: {
     object: objPluginPackage,
     metadata: {
-      apiName: "signedPackages",
-      displayName: "signedPackages",
-      pluralDisplayName: "signedPackages",
+      apiName: "trustRecords",
+      displayName: "trustRecords",
+      pluralDisplayName: "trustRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPublisherTrustRecord,
     metadata: {
-      apiName: "signingPublisher",
-      displayName: "signingPublisher",
-      pluralDisplayName: "signingPublisher",
+      apiName: "pluginPackages",
+      displayName: "pluginPackages",
+      pluralDisplayName: "pluginPackages",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "packageId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceFeedsSession = defineLink({
-  apiName: "sourceFeedsSession",
+export const linkPublisherTrustKeyRotation = defineLink({
+  apiName: "publisherTrustKeyRotation",
   one: {
-    object: objAssetSource,
+    object: objPublisherTrustRecord,
     metadata: {
-      apiName: "activeSources",
-      displayName: "activeSources",
-      pluralDisplayName: "activeSources",
+      apiName: "rotationRecords",
+      displayName: "rotationRecords",
+      pluralDisplayName: "rotationRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWorkspaceSession,
-    metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "sourceId",
-});
-
-export const linkRotationOfPublisher = defineLink({
-  apiName: "rotationOfPublisher",
-  one: {
     object: objKeyRotationRecord,
     metadata: {
-      apiName: "rotationHistory",
-      displayName: "rotationHistory",
-      pluralDisplayName: "rotationHistory",
+      apiName: "trustRecord",
+      displayName: "trustRecord",
+      pluralDisplayName: "trustRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkWorkspaceSessionAudioObjectBed = defineLink({
+  apiName: "workspaceSessionAudioObjectBed",
+  one: {
+    object: objWorkspaceSession,
+    metadata: {
+      apiName: "audioObjectBeds",
+      displayName: "audioObjectBeds",
+      pluralDisplayName: "audioObjectBeds",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPublisherTrustRecord,
+    object: objAudioObjectBed,
     metadata: {
-      apiName: "publisher",
-      displayName: "publisher",
-      pluralDisplayName: "publisher",
+      apiName: "workspaceSession",
+      displayName: "workspaceSession",
+      pluralDisplayName: "workspaceSession",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "rotationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkBedContainsPlugin = defineLink({
-  apiName: "bedContainsPlugin",
+export const linkWorkspaceSessionAssetSource = defineLink({
+  apiName: "workspaceSessionAssetSource",
   one: {
-    object: objAudioObjectBed,
+    object: objWorkspaceSession,
     metadata: {
-      apiName: "renderingPlugins",
-      displayName: "renderingPlugins",
-      pluralDisplayName: "renderingPlugins",
+      apiName: "assetSources",
+      displayName: "assetSources",
+      pluralDisplayName: "assetSources",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAssetSource,
+    metadata: {
+      apiName: "workspaceSession",
+      displayName: "workspaceSession",
+      pluralDisplayName: "workspaceSession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPluginPackageWorkspaceSession = defineLink({
+  apiName: "pluginPackageWorkspaceSession",
+  one: {
+    object: objPluginPackage,
+    metadata: {
+      apiName: "workspaceSessions",
+      displayName: "workspaceSessions",
+      pluralDisplayName: "workspaceSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkspaceSession,
+    metadata: {
+      apiName: "pluginPackage",
+      displayName: "pluginPackage",
+      pluralDisplayName: "pluginPackage",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kamiDawOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kamiDawOntologyGovernedRecords",
+      displayName: "kamiDawOntologyGovernedRecords",
+      pluralDisplayName: "kamiDawOntologyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPluginPackage,
     metadata: {
-      apiName: "bed",
-      displayName: "bed",
-      pluralDisplayName: "bed",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "bedId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionValidateBedCoordinates = defineCreateObjectAction({
-  objectType: objAudioObjectBed,
-  apiName: "validate-bed-coordinates",
-  displayName: "Validate Bed Coordinates",
-  description: "Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.",
-  status: "active",
-  parameterConfiguration: {
-    bedId: reqStr(),
-    bedFormat: reqStr(),
-    normalizedCoordinates: reqStr(),
-    admMetadata: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "kamiDawOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kamiDawOntologyDomainItems",
+      displayName: "kamiDawOntologyDomainItems",
+      pluralDisplayName: "kamiDawOntologyDomainItems",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionRotateSigningKey = defineCreateObjectAction({
-  objectType: objPublisherTrustRecord,
-  apiName: "rotate-signing-key",
-  displayName: "Rotate Signing Key",
-  description: "Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.",
-  status: "active",
-  parameterConfiguration: {
-    publisherId: reqStr(),
-    signingKeyFingerprint: reqStr(),
-    revocationListVersion: reqInt(),
-    issuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+  toMany: {
+    object: objPluginPackage,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionRevokePublisherTrust = defineCreateObjectAction({
-  objectType: objPublisherTrustRecord,
-  apiName: "revoke-publisher-trust",
-  displayName: "Revoke Publisher Trust",
-  description: "Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.",
-  status: "active",
-  parameterConfiguration: {
-    publisherId: reqStr(),
-    signingKeyFingerprint: reqStr(),
-    revocationListVersion: reqInt(),
-    issuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInstallPluginPackage = defineCreateObjectAction({
   objectType: objPluginPackage,
   apiName: "install-plugin-package",
   displayName: "Install Plugin Package",
-  description: "Verifies the package signature against the trust store and installs the plugin if verification passes.",
+  description: "Installs a plugin package into the workspace, validating publisher trust and setting execution mode.",
   status: "active",
   parameterConfiguration: {
-    packageId: reqStr(),
+    entityId: reqStr(),
     packageName: reqStr(),
-    signatureVerified: reqBool(),
-    installedAt: reqTs(),
+    version: reqStr(),
+    publisherId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +472,89 @@ export const actionOpenWorkspaceSession = defineCreateObjectAction({
   objectType: objWorkspaceSession,
   apiName: "open-workspace-session",
   displayName: "Open Workspace Session",
-  description: "Creates a new single-screen workspace session with independent media/render state and applies the selected theme.",
+  description: "Opens a new DAW workspace session and initializes the render engine context.",
   status: "active",
   parameterConfiguration: {
-    sessionId: reqStr(),
-    activeRoute: reqStr(),
-    themeId: reqStr(),
-    mediaState: reqStr(),
+    entityId: reqStr(),
+    sessionName: reqStr(),
+    openedAt: reqTs(),
+    lastActiveAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRevokePublisherTrust = defineCreateObjectAction({
+  objectType: objPublisherTrustRecord,
+  apiName: "revoke-publisher-trust",
+  displayName: "Revoke Publisher Trust",
+  description: "Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    publisherId: reqStr(),
+    signingKeyFingerprint: reqStr(),
+    trustVersion: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRotateSigningKey = defineCreateObjectAction({
+  objectType: objKeyRotationRecord,
+  apiName: "rotate-signing-key",
+  displayName: "Rotate Signing Key",
+  description: "Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    previousFingerprint: reqStr(),
+    newFingerprint: reqStr(),
+    rotatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateBedCoordinates = defineCreateObjectAction({
+  objectType: objAudioObjectBed,
+  apiName: "validate-bed-coordinates",
+  displayName: "Validate Bed Coordinates",
+  description: "Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    bedFormat: reqStr(),
+    channelCount: reqInt(),
+    sampleRateHz: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIngestAssetSource = defineCreateObjectAction({
+  objectType: objAssetSource,
+  apiName: "ingest-asset-source",
+  displayName: "Ingest Asset Source",
+  description: "Ingests an external or local audio asset source into the DAW workspace for processing.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceUri: reqStr(),
+    sourceType: reqStr(),
+    format: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

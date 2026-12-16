@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace installPluginPackage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bedId: {
-      displayName: 'BedId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,6 +29,12 @@ export namespace installPluginPackage {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -44,13 +50,19 @@ export namespace installPluginPackage {
     installedAt: {
       displayName: 'InstalledAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
-    packageId: {
-      displayName: 'PackageId';
+    isInstalled: {
+      displayName: 'IsInstalled';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     packageName: {
@@ -59,11 +71,17 @@ export namespace installPluginPackage {
       nullable: false;
       type: 'string';
     };
-    signatureVerified: {
-      displayName: 'SignatureVerified';
+    publisherId: {
+      displayName: 'PublisherId';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,44 +98,50 @@ export namespace installPluginPackage {
     version: {
       displayName: 'Version';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
   };
 
   /**
-   * Verifies the package signature against the trust store and installs the plugin if verification passes.
+   * Installs a plugin package into the workspace, validating publisher trust and setting execution mode.
    */
   export interface Params {
-    readonly bedId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly installedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly installedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly packageId: ActionParam.PrimitiveType<'string'>;
+    readonly isInstalled?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly packageName: ActionParam.PrimitiveType<'string'>;
 
-    readonly signatureVerified: ActionParam.PrimitiveType<'boolean'>;
+    readonly publisherId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly version?: ActionParam.PrimitiveType<'string'> | null;
+    readonly version: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verifies the package signature against the trust store and installs the plugin if verification passes.
+     * Installs a plugin package into the workspace, validating publisher trust and setting execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: installPluginPackage.Params,
@@ -132,29 +156,32 @@ export namespace installPluginPackage {
 }
 
 /**
- * Verifies the package signature against the trust store and installs the plugin if verification passes.
+ * Installs a plugin package into the workspace, validating publisher trust and setting execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bedId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} installedAt
- * @param {ActionParam.PrimitiveType<"string">} packageId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [installedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isInstalled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} packageName
- * @param {ActionParam.PrimitiveType<"boolean">} signatureVerified
+ * @param {ActionParam.PrimitiveType<"string">} publisherId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [version]
+ * @param {ActionParam.PrimitiveType<"string">} version
  */
 export interface installPluginPackage extends ActionDefinition<installPluginPackage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'installPluginPackage';
-    description: 'Verifies the package signature against the trust store and installs the plugin if verification passes.';
+    description: 'Installs a plugin package into the workspace, validating publisher trust and setting execution mode.';
     displayName: 'Install Plugin Package';
     modifiedEntities: {
       PluginPackage: {

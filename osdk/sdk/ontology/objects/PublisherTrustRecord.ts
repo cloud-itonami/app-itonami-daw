@@ -18,28 +18,35 @@ import type {
 
 export namespace PublisherTrustRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'issuedAt'
-    | 'lastRotationAt'
-    | 'nextUpdateAt'
-    | 'packageId'
+    | 'isRevoked'
+    | 'ontologyVerificationState'
     | 'publisherId'
-    | 'revocationListVersion'
-    | 'rotationId'
+    | 'repositoryAnchorId'
+    | 'revocationListIssuedAt'
+    | 'revocationListNextUpdateAt'
     | 'signingKeyFingerprint'
-    | 'trustEnabled'
+    | 'trustVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly publisher: $SingleLinkAccessor<KeyRotationRecord>;
-    readonly signingPublisher: $SingleLinkAccessor<PluginPackage>;
+    readonly pluginPackages: $SingleLinkAccessor<PluginPackage>;
+    readonly rotationRecords: KeyRotationRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +62,12 @@ export namespace PublisherTrustRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,45 +80,39 @@ export namespace PublisherTrustRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'IsRevoked'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRotationAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRotationAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'NextUpdateAt'
-     */
-    readonly nextUpdateAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PackageId'
-     */
-    readonly packageId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PublisherId'
      */
-    readonly publisherId: $PropType['string'];
+    readonly publisherId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevocationListVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly revocationListVersion: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RotationId'
+     *   display name: 'RevocationListIssuedAt'
      */
-    readonly rotationId: $PropType['string'] | undefined;
+    readonly revocationListIssuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevocationListNextUpdateAt'
+     */
+    readonly revocationListNextUpdateAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -115,9 +122,9 @@ export namespace PublisherTrustRecord {
     /**
      *   property status: active
      *
-     *   display name: 'TrustEnabled'
+     *   display name: 'TrustVersion'
      */
-    readonly trustEnabled: $PropType['boolean'] | undefined;
+    readonly trustVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -151,16 +158,16 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PublisherTrustRecord';
-  primaryKeyApiName: 'publisherId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PublisherTrustRecord.ObjectSet;
     props: PublisherTrustRecord.Props;
     linksType: PublisherTrustRecord.Links;
     strictProps: PublisherTrustRecord.StrictProps;
-    requiredProps: 'publisherId';
+    requiredProps: 'entityId';
     apiName: 'PublisherTrustRecord';
-    description: 'A trust record for a distributed publisher including signing-key fingerprint, revocation list state, and rotation history.';
+    description: 'A trust record for a plugin publisher, including revocation list state and signing-key fingerprint.';
     displayName: 'Publisher Trust Record';
     icon: {
       type: 'blueprint';
@@ -169,19 +176,25 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publisher: $ObjectMetadata.Link<KeyRotationRecord, false>;
-      signingPublisher: $ObjectMetadata.Link<PluginPackage, false>;
+      pluginPackages: $ObjectMetadata.Link<PluginPackage, false>;
+      rotationRecords: $ObjectMetadata.Link<KeyRotationRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'publisherId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,6 +210,12 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,45 +228,39 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'IsRevoked'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRotationAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRotationAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'NextUpdateAt'
-       */
-      nextUpdateAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PackageId'
-       */
-      packageId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PublisherId'
        */
-      publisherId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      publisherId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevocationListVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      revocationListVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RotationId'
+       *   display name: 'RevocationListIssuedAt'
        */
-      rotationId: $PropertyDef<'string', 'nullable', 'single'>;
+      revocationListIssuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevocationListNextUpdateAt'
+       */
+      revocationListNextUpdateAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -257,9 +270,9 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TrustEnabled'
+       *   display name: 'TrustVersion'
        */
-      trustEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      trustVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -275,7 +288,7 @@ export interface PublisherTrustRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.PublisherTrustRecord';
     status: 'ACTIVE';
-    titleProperty: 'publisherId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -285,7 +298,7 @@ export const PublisherTrustRecord = {
   type: 'object',
   apiName: 'PublisherTrustRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'publisherId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PublisherTrustRecord',

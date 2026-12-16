@@ -2,115 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kamidawaudioworkstation.ontology
+(ontology cloud.itonami.kamidawontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-daw")
-  (:iri-base "https://itonami.cloud/ns/kami-daw-audio-workstation#")
+  (:iri-base "https://itonami.cloud/ns/kami-daw-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kami-daw-audio-workstation/AudioObjectBed
+  (class :kami-daw-ontology/PluginPackage
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/bedId)
-    (:required [:kami-daw-audio-workstation/bedId :kami-daw-audio-workstation/bedFormat :kami-daw-audio-workstation/normalizedCoordinates :kami-daw-audio-workstation/admMetadata :kami-daw-audio-workstation/sessionId])
-    (:invariant "normalizedCoordinates must be a valid JSON map with keys matching the bedFormat channel layout; admMetadata must be non-empty and reference")
-    (:meaning "Enforces that normalized audio-object coordinates are valid for the declared bed format (stereo, 5.1, or 7.1.4) and that ADM metadata confor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/packageName :kami-daw-ontology/version :kami-daw-ontology/publisherId :kami-daw-ontology/isInstalled :kami-daw-ontology/installedAt])
+    (:invariant "A PluginPackage cannot transition to isInstalled=true unless its PublisherTrustRecord.isRevoked is false and executionMode is set.")
+    (:meaning "Governed lifecycle state machine for plugin packages from registration through installation to revocation."))
 
-  (class :kami-daw-audio-workstation/PublisherTrustRecord
+  (class :kami-daw-ontology/AudioObjectBed
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/publisherId)
-    (:required [:kami-daw-audio-workstation/publisherId :kami-daw-audio-workstation/signingKeyFingerprint :kami-daw-audio-workstation/revocationListVersion :kami-daw-audio-workstation/issuedAt :kami-daw-audio-workstation/nextUpdateAt :kami-daw-audio-workstation/trustEnabled :kami-daw-audio-workstation/lastRotationAt :kami-daw-audio-workstation/packageId :kami-daw-audio-workstation/rotationId])
-    (:invariant "revocationListVersion must be greater than any previously accepted version for the same publisherId; issuedAt must precede nextUpdateAt.")
-    (:meaning "Guarantees that revocation list versions are strictly monotonically increasing and that rollback to a prior version is rejected."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/bedFormat :kami-daw-ontology/channelCount :kami-daw-ontology/sampleRateHz :kami-daw-ontology/admMetadataId :kami-daw-ontology/lastValidatedAt :kami-daw-ontology/isValidated])
+    (:invariant "A PublisherTrustRecord.revocationListIssuedAt must be strictly less than revocationListNextUpdateAt, and trustVersion must be monotonically")
+    (:meaning "Trust chain integrity ensuring publisher revocation lists are verified with exact signed payloads via WebCrypto ECDSA P-256."))
 
-  (class :kami-daw-audio-workstation/PluginPackage
+  (class :kami-daw-ontology/PublisherTrustRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/packageId)
-    (:required [:kami-daw-audio-workstation/packageId :kami-daw-audio-workstation/packageName :kami-daw-audio-workstation/signatureVerified :kami-daw-audio-workstation/installedAt :kami-daw-audio-workstation/version :kami-daw-audio-workstation/bedId])
-    (:invariant "previousFingerprint must equal the current signingKeyFingerprint at the time of rotation; newFingerprint must differ from previousFingerprin")
-    (:meaning "Enforces compare-and-swap semantics on signing-key rotation: the current fingerprint must match before replacement, and retired fingerprints"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/publisherId :kami-daw-ontology/signingKeyFingerprint :kami-daw-ontology/trustVersion :kami-daw-ontology/revocationListIssuedAt :kami-daw-ontology/revocationListNextUpdateAt :kami-daw-ontology/isRevoked])
+    (:invariant "A KeyRotationRecord.casMatched must be true before rotatedAt is set, and previousFingerprint must match the PublisherTrustRecord.signingKeyF")
+    (:meaning "Compare-and-swap atomicity guarantee for signing-key rotation within trusted publishers."))
 
-  (class :kami-daw-audio-workstation/WorkspaceSession
+  (class :kami-daw-ontology/KeyRotationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/sessionId)
-    (:required [:kami-daw-audio-workstation/sessionId :kami-daw-audio-workstation/activeRoute :kami-daw-audio-workstation/themeId :kami-daw-audio-workstation/mediaState :kami-daw-audio-workstation/openedAt :kami-daw-audio-workstation/sourceId])
-    (:invariant "mediaState must not reference or depend on themeId or any visual rendering artifact identifier.")
-    (:meaning "Ensures that media/render state within a WorkspaceSession remains independent from the visual material (liquid-glass CSS artifact)."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/previousFingerprint :kami-daw-ontology/newFingerprint :kami-daw-ontology/rotatedAt :kami-daw-ontology/casMatched :kami-daw-ontology/retainedFingerprints])
+    (:invariant "An AudioObjectBed.isValidated must be true only if lastValidatedAt is set and channelCount matches the bedFormat specification.")
+    (:meaning "ITU-R BS.2076-3 conformance boundary for immersive audio-object bed coordinate validation."))
 
-  (class :kami-daw-audio-workstation/AssetSource
+  (class :kami-daw-ontology/WorkspaceSession
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/sourceId)
-    (:required [:kami-daw-audio-workstation/sourceId :kami-daw-audio-workstation/sourceUrl :kami-daw-audio-workstation/sourceType :kami-daw-audio-workstation/registeredAt])
-    (:invariant "signatureVerified must be true before installedAt is set; signatureVerified must be false if the publisher's trustEnabled is false.")
-    (:meaning "Guarantees that a PluginPackage is only marked installed when its signature is verified against the trust store using WebCrypto ECDSA P-256"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/sessionName :kami-daw-ontology/openedAt :kami-daw-ontology/lastActiveAt :kami-daw-ontology/isActive :kami-daw-ontology/renderEngine])
+    (:invariant "A WorkspaceSession.isActive must be true only if openedAt is set and lastActiveAt is greater than or equal to openedAt.")
+    (:meaning "Media and render state isolation ensuring workspace sessions remain independent from visual material."))
 
-  (class :kami-daw-audio-workstation/KeyRotationRecord
+  (class :kami-daw-ontology/AssetSource
     (:extends [:kotoba/Resource])
-    (:implements [:kami-daw-audio-workstation/DomainGovernedArtifact])
-    (:primary-key :kami-daw-audio-workstation/rotationId)
-    (:required [:kami-daw-audio-workstation/rotationId :kami-daw-audio-workstation/previousFingerprint :kami-daw-audio-workstation/newFingerprint :kami-daw-audio-workstation/rotatedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/sourceUri :kami-daw-ontology/sourceType :kami-daw-ontology/format :kami-daw-ontology/ingestedAt :kami-daw-ontology/isIngestible])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a compare-and-swap key rotation event for a trusted publisher, retaining retired fingerprints."))
+    (:meaning "An external or local audio asset source registered for ingestion into the DAW workspace."))
 
-  (relation :kami-daw-audio-workstation/bedBelongsToSession
-    (:from :kami-daw-audio-workstation/WorkspaceSession)
-    (:to :kami-daw-audio-workstation/AudioObjectBed)
-    (:foreign-key :kami-daw-audio-workstation/sessionId))
+  (relation :kami-daw-ontology/pluginPackagePublisherTrust
+    (:from :kami-daw-ontology/PluginPackage)
+    (:to :kami-daw-ontology/PublisherTrustRecord)
+    (:foreign-key :kami-daw-ontology/entityId))
 
-  (relation :kami-daw-audio-workstation/pluginSignedByPublisher
-    (:from :kami-daw-audio-workstation/PluginPackage)
-    (:to :kami-daw-audio-workstation/PublisherTrustRecord)
-    (:foreign-key :kami-daw-audio-workstation/packageId))
+  (relation :kami-daw-ontology/publisherTrustKeyRotation
+    (:from :kami-daw-ontology/PublisherTrustRecord)
+    (:to :kami-daw-ontology/KeyRotationRecord)
+    (:foreign-key :kami-daw-ontology/entityId))
 
-  (relation :kami-daw-audio-workstation/sourceFeedsSession
-    (:from :kami-daw-audio-workstation/AssetSource)
-    (:to :kami-daw-audio-workstation/WorkspaceSession)
-    (:foreign-key :kami-daw-audio-workstation/sourceId))
+  (relation :kami-daw-ontology/workspaceSessionAudioObjectBed
+    (:from :kami-daw-ontology/WorkspaceSession)
+    (:to :kami-daw-ontology/AudioObjectBed)
+    (:foreign-key :kami-daw-ontology/entityId))
 
-  (relation :kami-daw-audio-workstation/rotationOfPublisher
-    (:from :kami-daw-audio-workstation/KeyRotationRecord)
-    (:to :kami-daw-audio-workstation/PublisherTrustRecord)
-    (:foreign-key :kami-daw-audio-workstation/rotationId))
+  (relation :kami-daw-ontology/workspaceSessionAssetSource
+    (:from :kami-daw-ontology/WorkspaceSession)
+    (:to :kami-daw-ontology/AssetSource)
+    (:foreign-key :kami-daw-ontology/entityId))
 
-  (relation :kami-daw-audio-workstation/bedContainsPlugin
-    (:from :kami-daw-audio-workstation/AudioObjectBed)
-    (:to :kami-daw-audio-workstation/PluginPackage)
-    (:foreign-key :kami-daw-audio-workstation/bedId))
+  (relation :kami-daw-ontology/pluginPackageWorkspaceSession
+    (:from :kami-daw-ontology/PluginPackage)
+    (:to :kami-daw-ontology/WorkspaceSession)
+    (:foreign-key :kami-daw-ontology/entityId))
 
-  (action :kami-daw-audio-workstation/validate-bed-coordinates
-    (:target :kami-daw-audio-workstation/AudioObjectBed)
+  (cross-relation :kami-daw-ontology/kamiDawOntologyToRepositoryAnchor
+    (:from :kami-daw-ontology/PluginPackage)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kami-daw-ontology/repositoryAnchorId))
+
+  (cross-relation :kami-daw-ontology/kamiDawOntologyToCanonicalParent
+    (:from :kami-daw-ontology/PluginPackage)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kami-daw-ontology/canonicalTargetId))
+
+  (action :kami-daw-ontology/install-plugin-package
+    (:target :kami-daw-ontology/PluginPackage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3."))
+    (:meaning "Installs a plugin package into the workspace, validating publisher trust and setting execution mode."))
 
-  (action :kami-daw-audio-workstation/rotate-signing-key
-    (:target :kami-daw-audio-workstation/PublisherTrustRecord)
+  (action :kami-daw-ontology/open-workspace-session
+    (:target :kami-daw-ontology/WorkspaceSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained."))
+    (:meaning "Opens a new DAW workspace session and initializes the render engine context."))
 
-  (action :kami-daw-audio-workstation/revoke-publisher-trust
-    (:target :kami-daw-audio-workstation/PublisherTrustRecord)
+  (action :kami-daw-ontology/revoke-publisher-trust
+    (:target :kami-daw-ontology/PublisherTrustRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected."))
+    (:meaning "Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp."))
 
-  (action :kami-daw-audio-workstation/install-plugin-package
-    (:target :kami-daw-audio-workstation/PluginPackage)
+  (action :kami-daw-ontology/rotate-signing-key
+    (:target :kami-daw-ontology/KeyRotationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verifies the package signature against the trust store and installs the plugin if verification passes."))
+    (:meaning "Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement."))
 
-  (action :kami-daw-audio-workstation/open-workspace-session
-    (:target :kami-daw-audio-workstation/WorkspaceSession)
+  (action :kami-daw-ontology/validate-bed-coordinates
+    (:target :kami-daw-ontology/AudioObjectBed)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new single-screen workspace session with independent media/render state and applies the selected theme."))
+    (:meaning "Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements."))
+
+  (action :kami-daw-ontology/ingest-asset-source
+    (:target :kami-daw-ontology/AssetSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingests an external or local audio asset source into the DAW workspace for processing."))
 
 )
