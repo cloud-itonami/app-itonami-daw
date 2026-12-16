@@ -1,4 +1,5 @@
 export {
+  ingestAssetSource,
   installPluginPackage,
   openWorkspaceSession,
   revokePublisherTrust,
@@ -13,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AssetSource,
   AudioObjectBed,
+  RepositoryAnchor,
   KeyRotationRecord,
+  SekaiShushuDomain,
   PluginPackage,
   PublisherTrustRecord,
   WorkspaceSession,

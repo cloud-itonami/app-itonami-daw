@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokePublisherTrust {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace revokePublisherTrust {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,26 +47,14 @@ export namespace revokePublisherTrust {
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    lastRotationAt: {
-      displayName: 'LastRotationAt';
+    isRevoked: {
+      displayName: 'IsRevoked';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    nextUpdateAt: {
-      displayName: 'NextUpdateAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    packageId: {
-      displayName: 'PackageId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -65,17 +65,23 @@ export namespace revokePublisherTrust {
       nullable: false;
       type: 'string';
     };
-    revocationListVersion: {
-      displayName: 'RevocationListVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    rotationId: {
-      displayName: 'RotationId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    revocationListIssuedAt: {
+      displayName: 'RevocationListIssuedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    revocationListNextUpdateAt: {
+      displayName: 'RevocationListNextUpdateAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     signingKeyFingerprint: {
       displayName: 'SigningKeyFingerprint';
@@ -83,11 +89,11 @@ export namespace revokePublisherTrust {
       nullable: false;
       type: 'string';
     };
-    trustEnabled: {
-      displayName: 'TrustEnabled';
+    trustVersion: {
+      displayName: 'TrustVersion';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +110,36 @@ export namespace revokePublisherTrust {
   };
 
   /**
-   * Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.
+   * Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastRotationAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly nextUpdateAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly packageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publisherId: ActionParam.PrimitiveType<'string'>;
 
-    readonly revocationListVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly rotationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly revocationListIssuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly revocationListNextUpdateAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly signingKeyFingerprint: ActionParam.PrimitiveType<'string'>;
 
-    readonly trustEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly trustVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +149,7 @@ export namespace revokePublisherTrust {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.
+     * Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokePublisherTrust.Params,
@@ -156,32 +164,33 @@ export namespace revokePublisherTrust {
 }
 
 /**
- * Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.
+ * Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRotationAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} [nextUpdateAt]
- * @param {ActionParam.PrimitiveType<"string">} [packageId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} publisherId
- * @param {ActionParam.PrimitiveType<"integer">} revocationListVersion
- * @param {ActionParam.PrimitiveType<"string">} [rotationId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revocationListIssuedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revocationListNextUpdateAt]
  * @param {ActionParam.PrimitiveType<"string">} signingKeyFingerprint
- * @param {ActionParam.PrimitiveType<"boolean">} [trustEnabled]
+ * @param {ActionParam.PrimitiveType<"integer">} trustVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokePublisherTrust extends ActionDefinition<revokePublisherTrust.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokePublisherTrust';
-    description: 'Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.';
+    description: 'Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.';
     displayName: 'Revoke Publisher Trust';
     modifiedEntities: {
       PublisherTrustRecord: {

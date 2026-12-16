@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AudioObjectBed } from './AudioObjectBed.js';
 import type { AssetSource } from './AssetSource.js';
+import type { PluginPackage } from './PluginPackage.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +19,35 @@ import type {
 
 export namespace WorkspaceSession {
   export type PropertyKeys =
-    | 'activeRoute'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'mediaState'
+    | 'isActive'
+    | 'lastActiveAt'
+    | 'ontologyVerificationState'
     | 'openedAt'
-    | 'sessionId'
-    | 'sourceId'
-    | 'themeId'
+    | 'renderEngine'
+    | 'repositoryAnchorId'
+    | 'sessionName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly activeBeds: AudioObjectBed.ObjectSet;
-    readonly session: $SingleLinkAccessor<AssetSource>;
+    readonly assetSources: AssetSource.ObjectSet;
+    readonly audioObjectBeds: AudioObjectBed.ObjectSet;
+    readonly pluginPackage: $SingleLinkAccessor<PluginPackage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveRoute'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeRoute: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +63,12 @@ export namespace WorkspaceSession {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,9 +81,21 @@ export namespace WorkspaceSession {
     /**
      *   property status: active
      *
-     *   display name: 'MediaState'
+     *   display name: 'IsActive'
      */
-    readonly mediaState: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastActiveAt'
+     */
+    readonly lastActiveAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +105,21 @@ export namespace WorkspaceSession {
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'RenderEngine'
      */
-    readonly sessionId: $PropType['string'];
+    readonly renderEngine: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThemeId'
+     *   display name: 'SessionName'
      */
-    readonly themeId: $PropType['string'] | undefined;
+    readonly sessionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +153,16 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WorkspaceSession';
-  primaryKeyApiName: 'sessionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WorkspaceSession.ObjectSet;
     props: WorkspaceSession.Props;
     linksType: WorkspaceSession.Links;
     strictProps: WorkspaceSession.StrictProps;
-    requiredProps: 'sessionId';
+    requiredProps: 'entityId';
     apiName: 'WorkspaceSession';
-    description: 'A single-screen workspace session tracking media/render state, active route, and theme configuration.';
+    description: 'An active DAW workspace session tracking open state, media/render context, and plugin load status.';
     displayName: 'Workspace Session';
     icon: {
       type: 'blueprint';
@@ -148,25 +171,26 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      activeBeds: $ObjectMetadata.Link<AudioObjectBed, true>;
-      session: $ObjectMetadata.Link<AssetSource, false>;
+      assetSources: $ObjectMetadata.Link<AssetSource, true>;
+      audioObjectBeds: $ObjectMetadata.Link<AudioObjectBed, true>;
+      pluginPackage: $ObjectMetadata.Link<PluginPackage, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sessionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveRoute'
+       *   display name: 'CanonicalTargetId'
        */
-      activeRoute: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,6 +206,12 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,9 +224,21 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MediaState'
+       *   display name: 'IsActive'
        */
-      mediaState: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastActiveAt'
+       */
+      lastActiveAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +248,21 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'RenderEngine'
        */
-      sessionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      renderEngine: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThemeId'
+       *   display name: 'SessionName'
        */
-      themeId: $PropertyDef<'string', 'nullable', 'single'>;
+      sessionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +278,7 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
     };
     rid: 'ri.WorkspaceSession';
     status: 'ACTIVE';
-    titleProperty: 'sessionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +288,7 @@ export const WorkspaceSession = {
   type: 'object',
   apiName: 'WorkspaceSession',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sessionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WorkspaceSession',

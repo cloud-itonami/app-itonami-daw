@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkspaceSession } from './WorkspaceSession.js';
-import type { PluginPackage } from './PluginPackage.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,34 @@ import type {
 
 export namespace AudioObjectBed {
   export type PropertyKeys =
-    | 'admMetadata'
+    | 'admMetadataId'
     | 'bedFormat'
-    | 'bedId'
+    | 'canonicalTargetId'
+    | 'channelCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'normalizedCoordinates'
-    | 'sessionId'
+    | 'isValidated'
+    | 'lastValidatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sampleRateHz'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly renderingPlugins: PluginPackage.ObjectSet;
-    readonly session: $SingleLinkAccessor<WorkspaceSession>;
+    readonly workspaceSession: $SingleLinkAccessor<WorkspaceSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdmMetadata'
+     *   display name: 'AdmMetadataId'
      */
-    readonly admMetadata: $PropType['string'] | undefined;
+    readonly admMetadataId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +54,15 @@ export namespace AudioObjectBed {
     /**
      *   property status: active
      *
-     *   display name: 'BedId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bedId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChannelCount'
+     */
+    readonly channelCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +78,12 @@ export namespace AudioObjectBed {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,15 +96,33 @@ export namespace AudioObjectBed {
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedCoordinates'
+     *   display name: 'IsValidated'
      */
-    readonly normalizedCoordinates: $PropType['string'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'LastValidatedAt'
      */
-    readonly sessionId: $PropType['string'] | undefined;
+    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SampleRateHz'
+     */
+    readonly sampleRateHz: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -123,16 +156,16 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AudioObjectBed';
-  primaryKeyApiName: 'bedId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AudioObjectBed.ObjectSet;
     props: AudioObjectBed.Props;
     linksType: AudioObjectBed.Links;
     strictProps: AudioObjectBed.StrictProps;
-    requiredProps: 'bedId';
+    requiredProps: 'entityId';
     apiName: 'AudioObjectBed';
-    description: 'A spatial audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates and ADM metadata per ITU-R BS.2076-3.';
+    description: 'An immersive audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates per ITU-R BS.2076-3.';
     displayName: 'Audio Object Bed';
     icon: {
       type: 'blueprint';
@@ -141,25 +174,24 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      renderingPlugins: $ObjectMetadata.Link<PluginPackage, true>;
-      session: $ObjectMetadata.Link<WorkspaceSession, false>;
+      workspaceSession: $ObjectMetadata.Link<WorkspaceSession, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'bedId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdmMetadata'
+       *   display name: 'AdmMetadataId'
        */
-      admMetadata: $PropertyDef<'string', 'nullable', 'single'>;
+      admMetadataId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,9 +201,15 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BedId'
+       *   display name: 'CanonicalTargetId'
        */
-      bedId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChannelCount'
+       */
+      channelCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,6 +225,12 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -199,15 +243,33 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedCoordinates'
+       *   display name: 'IsValidated'
        */
-      normalizedCoordinates: $PropertyDef<'string', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'LastValidatedAt'
        */
-      sessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SampleRateHz'
+       */
+      sampleRateHz: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +285,7 @@ export interface AudioObjectBed extends $ObjectTypeDefinition {
     };
     rid: 'ri.AudioObjectBed';
     status: 'ACTIVE';
-    titleProperty: 'bedId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +295,7 @@ export const AudioObjectBed = {
   type: 'object',
   apiName: 'AudioObjectBed',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'bedId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AudioObjectBed',

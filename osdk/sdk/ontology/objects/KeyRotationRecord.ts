@@ -17,22 +17,39 @@ import type {
 
 export namespace KeyRotationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'casMatched'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'newFingerprint'
+    | 'ontologyVerificationState'
     | 'previousFingerprint'
+    | 'repositoryAnchorId'
+    | 'retainedFingerprints'
     | 'rotatedAt'
-    | 'rotationId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly rotationHistory: PublisherTrustRecord.ObjectSet;
+    readonly trustRecord: $SingleLinkAccessor<PublisherTrustRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CasMatched'
+     */
+    readonly casMatched: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -45,6 +62,12 @@ export namespace KeyRotationRecord {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -66,21 +89,33 @@ export namespace KeyRotationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PreviousFingerprint'
      */
     readonly previousFingerprint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RotatedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rotatedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RotationId'
+     *   display name: 'RetainedFingerprints'
      */
-    readonly rotationId: $PropType['string'];
+    readonly retainedFingerprints: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RotatedAt'
+     */
+    readonly rotatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -114,16 +149,16 @@ export interface KeyRotationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KeyRotationRecord';
-  primaryKeyApiName: 'rotationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KeyRotationRecord.ObjectSet;
     props: KeyRotationRecord.Props;
     linksType: KeyRotationRecord.Links;
     strictProps: KeyRotationRecord.StrictProps;
-    requiredProps: 'rotationId';
+    requiredProps: 'entityId';
     apiName: 'KeyRotationRecord';
-    description: 'A record of a compare-and-swap key rotation event for a trusted publisher, retaining retired fingerprints.';
+    description: "A compare-and-swap key rotation event for a trusted publisher's signing key.";
     displayName: 'Key Rotation Record';
     icon: {
       type: 'blueprint';
@@ -132,18 +167,30 @@ export interface KeyRotationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      rotationHistory: $ObjectMetadata.Link<PublisherTrustRecord, true>;
+      trustRecord: $ObjectMetadata.Link<PublisherTrustRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'rotationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CasMatched'
+       */
+      casMatched: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -156,6 +203,12 @@ export interface KeyRotationRecord extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +230,33 @@ export interface KeyRotationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PreviousFingerprint'
        */
       previousFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RotatedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      rotatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RotationId'
+       *   display name: 'RetainedFingerprints'
        */
-      rotationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      retainedFingerprints: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RotatedAt'
+       */
+      rotatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,7 +272,7 @@ export interface KeyRotationRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.KeyRotationRecord';
     status: 'ACTIVE';
-    titleProperty: 'rotationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -217,7 +282,7 @@ export const KeyRotationRecord = {
   type: 'object',
   apiName: 'KeyRotationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'rotationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KeyRotationRecord',

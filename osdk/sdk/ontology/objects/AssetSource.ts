@@ -17,22 +17,33 @@ import type {
 
 export namespace AssetSource {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'format'
     | 'governanceStatus'
-    | 'registeredAt'
-    | 'sourceId'
+    | 'ingestedAt'
+    | 'isIngestible'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceType'
-    | 'sourceUrl'
+    | 'sourceUri'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly activeSources: WorkspaceSession.ObjectSet;
+    readonly workspaceSession: $SingleLinkAccessor<WorkspaceSession>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,9 +59,21 @@ export namespace AssetSource {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Format'
+     */
+    readonly format: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,15 +83,27 @@ export namespace AssetSource {
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'IngestedAt'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'IsIngestible'
      */
-    readonly sourceId: $PropType['string'];
+    readonly isIngestible: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +113,9 @@ export namespace AssetSource {
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'SourceUri'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly sourceUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,16 +149,16 @@ export interface AssetSource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AssetSource';
-  primaryKeyApiName: 'sourceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AssetSource.ObjectSet;
     props: AssetSource.Props;
     linksType: AssetSource.Links;
     strictProps: AssetSource.StrictProps;
-    requiredProps: 'sourceId';
+    requiredProps: 'entityId';
     apiName: 'AssetSource';
-    description: 'A registered asset source providing media files or resources to the workspace.';
+    description: 'An external or local audio asset source registered for ingestion into the DAW workspace.';
     displayName: 'Asset Source';
     icon: {
       type: 'blueprint';
@@ -132,18 +167,24 @@ export interface AssetSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      activeSources: $ObjectMetadata.Link<WorkspaceSession, true>;
+      workspaceSession: $ObjectMetadata.Link<WorkspaceSession, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sourceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -159,9 +200,21 @@ export interface AssetSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Format'
+       */
+      format: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -171,15 +224,27 @@ export interface AssetSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'IngestedAt'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'IsIngestible'
        */
-      sourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isIngestible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +254,9 @@ export interface AssetSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'SourceUri'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,7 +272,7 @@ export interface AssetSource extends $ObjectTypeDefinition {
     };
     rid: 'ri.AssetSource';
     status: 'ACTIVE';
-    titleProperty: 'sourceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -217,7 +282,7 @@ export const AssetSource = {
   type: 'object',
   apiName: 'AssetSource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sourceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AssetSource',

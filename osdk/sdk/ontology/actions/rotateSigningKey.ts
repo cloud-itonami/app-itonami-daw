@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rotateSigningKey {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    casMatched: {
+      displayName: 'CasMatched';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace rotateSigningKey {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,59 +53,41 @@ export namespace rotateSigningKey {
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    newFingerprint: {
+      displayName: 'NewFingerprint';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    previousFingerprint: {
+      displayName: 'PreviousFingerprint';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    retainedFingerprints: {
+      displayName: 'RetainedFingerprints';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rotatedAt: {
+      displayName: 'RotatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    lastRotationAt: {
-      displayName: 'LastRotationAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    nextUpdateAt: {
-      displayName: 'NextUpdateAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    packageId: {
-      displayName: 'PackageId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    publisherId: {
-      displayName: 'PublisherId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    revocationListVersion: {
-      displayName: 'RevocationListVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    rotationId: {
-      displayName: 'RotationId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    signingKeyFingerprint: {
-      displayName: 'SigningKeyFingerprint';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    trustEnabled: {
-      displayName: 'TrustEnabled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +104,34 @@ export namespace rotateSigningKey {
   };
 
   /**
-   * Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.
+   * Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly casMatched?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly newFingerprint: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRotationAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly nextUpdateAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly previousFingerprint: ActionParam.PrimitiveType<'string'>;
 
-    readonly packageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publisherId: ActionParam.PrimitiveType<'string'>;
+    readonly retainedFingerprints?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly revocationListVersion: ActionParam.PrimitiveType<'integer'>;
-
-    readonly rotationId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly signingKeyFingerprint: ActionParam.PrimitiveType<'string'>;
-
-    readonly trustEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly rotatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +141,7 @@ export namespace rotateSigningKey {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.
+     * Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rotateSigningKey.Params,
@@ -156,35 +156,35 @@ export namespace rotateSigningKey {
 }
 
 /**
- * Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.
+ * Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [casMatched]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRotationAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} [nextUpdateAt]
- * @param {ActionParam.PrimitiveType<"string">} [packageId]
- * @param {ActionParam.PrimitiveType<"string">} publisherId
- * @param {ActionParam.PrimitiveType<"integer">} revocationListVersion
- * @param {ActionParam.PrimitiveType<"string">} [rotationId]
- * @param {ActionParam.PrimitiveType<"string">} signingKeyFingerprint
- * @param {ActionParam.PrimitiveType<"boolean">} [trustEnabled]
+ * @param {ActionParam.PrimitiveType<"string">} newFingerprint
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} previousFingerprint
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [retainedFingerprints]
+ * @param {ActionParam.PrimitiveType<"timestamp">} rotatedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rotateSigningKey extends ActionDefinition<rotateSigningKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rotateSigningKey';
-    description: 'Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.';
+    description: 'Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.';
     displayName: 'Rotate Signing Key';
     modifiedEntities: {
-      PublisherTrustRecord: {
+      KeyRotationRecord: {
         created: true;
         modified: false;
       };

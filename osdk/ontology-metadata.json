@@ -1,22 +1,22 @@
 {
   "actionTypes": {
-    "install-plugin-package": {
-      "apiName": "install-plugin-package",
-      "description": "Verifies the package signature against the trust store and installs the plugin if verification passes.",
-      "displayName": "Install Plugin Package",
+    "ingest-asset-source": {
+      "apiName": "ingest-asset-source",
+      "description": "Ingests an external or local audio asset source into the DAW workspace for processing.",
+      "displayName": "Ingest Asset Source",
       "operations": [
         {
-          "objectTypeApiName": "PluginPackage",
+          "objectTypeApiName": "AssetSource",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "bedId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BedId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -35,6 +35,209 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "format": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Format",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ingestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "isIngestible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsIngestible",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceType",
+          "required": true,
+          "typeClasses": []
+        },
+        "sourceUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceUri",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.ingest-asset-source",
+      "status": "ACTIVE"
+    },
+    "install-plugin-package": {
+      "apiName": "install-plugin-package",
+      "description": "Installs a plugin package into the workspace, validating publisher trust and setting execution mode.",
+      "displayName": "Install Plugin Package",
+      "operations": [
+        {
+          "objectTypeApiName": "PluginPackage",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -106,16 +309,25 @@
           },
           "description": "",
           "displayName": "InstalledAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "packageId": {
+        "isInstalled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsInstalled",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PackageId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "packageName": {
@@ -127,13 +339,22 @@
           "required": true,
           "typeClasses": []
         },
-        "signatureVerified": {
+        "publisherId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SignatureVerified",
+          "displayName": "PublisherId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +381,7 @@
           },
           "description": "",
           "displayName": "Version",
-          "required": false,
+          "required": true,
           "typeClasses": []
         }
       },
@@ -169,7 +390,7 @@
     },
     "open-workspace-session": {
       "apiName": "open-workspace-session",
-      "description": "Creates a new single-screen workspace session with independent media/render state and applies the selected theme.",
+      "description": "Opens a new DAW workspace session and initializes the render engine context.",
       "displayName": "Open Workspace Session",
       "operations": [
         {
@@ -178,13 +399,13 @@
         }
       ],
       "parameters": {
-        "activeRoute": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActiveRoute",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -202,6 +423,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -267,13 +497,31 @@
             }
           }
         },
-        "mediaState": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastActiveAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastActiveAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MediaState",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "openedAt": {
@@ -282,33 +530,33 @@
           },
           "description": "",
           "displayName": "OpenedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "sessionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SessionId",
           "required": true,
           "typeClasses": []
         },
-        "sourceId": {
+        "renderEngine": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceId",
+          "displayName": "RenderEngine",
           "required": false,
           "typeClasses": []
         },
-        "themeId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ThemeId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionName",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +584,7 @@
     },
     "revoke-publisher-trust": {
       "apiName": "revoke-publisher-trust",
-      "description": "Removes trust and disables all plugins associated with the publisher when a current revocation list match is detected.",
+      "description": "Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.",
       "displayName": "Revoke Publisher Trust",
       "operations": [
         {
@@ -345,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -360,6 +617,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -425,39 +691,21 @@
             }
           }
         },
-        "issuedAt": {
+        "isRevoked": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IssuedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastRotationAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastRotationAt",
+          "displayName": "IsRevoked",
           "required": false,
           "typeClasses": []
         },
-        "nextUpdateAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "NextUpdateAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "packageId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PackageId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -470,21 +718,30 @@
           "required": true,
           "typeClasses": []
         },
-        "revocationListVersion": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RevocationListVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "rotationId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RotationId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revocationListIssuedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevocationListIssuedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "revocationListNextUpdateAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevocationListNextUpdateAt",
           "required": false,
           "typeClasses": []
         },
@@ -497,13 +754,13 @@
           "required": true,
           "typeClasses": []
         },
-        "trustEnabled": {
+        "trustVersion": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "TrustEnabled",
-          "required": false,
+          "displayName": "TrustVersion",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -530,15 +787,33 @@
     },
     "rotate-signing-key": {
       "apiName": "rotate-signing-key",
-      "description": "Performs a compare-and-swap key rotation: the currently trusted fingerprint must match before replacement, and every retired fingerprint is retained.",
+      "description": "Performs a compare-and-swap key rotation, verifying the current fingerprint matches before replacement.",
       "displayName": "Rotate Signing Key",
       "operations": [
         {
-          "objectTypeApiName": "PublisherTrustRecord",
+          "objectTypeApiName": "KeyRotationRecord",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "casMatched": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "CasMatched",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -554,6 +829,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -619,85 +903,58 @@
             }
           }
         },
-        "issuedAt": {
+        "newFingerprint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NewFingerprint",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "previousFingerprint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PreviousFingerprint",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retainedFingerprints": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RetainedFingerprints",
+          "required": false,
+          "typeClasses": []
+        },
+        "rotatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "IssuedAt",
+          "displayName": "RotatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "lastRotationAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastRotationAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "nextUpdateAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "NextUpdateAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "packageId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PackageId",
-          "required": false,
-          "typeClasses": []
-        },
-        "publisherId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublisherId",
-          "required": true,
-          "typeClasses": []
-        },
-        "revocationListVersion": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RevocationListVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "rotationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RotationId",
-          "required": false,
-          "typeClasses": []
-        },
-        "signingKeyFingerprint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SigningKeyFingerprint",
-          "required": true,
-          "typeClasses": []
-        },
-        "trustEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "TrustEnabled",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -724,7 +981,7 @@
     },
     "validate-bed-coordinates": {
       "apiName": "validate-bed-coordinates",
-      "description": "Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.",
+      "description": "Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.",
       "displayName": "Validate Bed Coordinates",
       "operations": [
         {
@@ -733,13 +990,13 @@
         }
       ],
       "parameters": {
-        "admMetadata": {
+        "admMetadataId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AdmMetadata",
-          "required": true,
+          "displayName": "AdmMetadataId",
+          "required": false,
           "typeClasses": []
         },
         "bedFormat": {
@@ -751,12 +1008,21 @@
           "required": true,
           "typeClasses": []
         },
-        "bedId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BedId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "channelCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChannelCount",
           "required": true,
           "typeClasses": []
         },
@@ -775,6 +1041,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -840,22 +1115,49 @@
             }
           }
         },
-        "normalizedCoordinates": {
+        "isValidated": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "NormalizedCoordinates",
-          "required": true,
+          "displayName": "IsValidated",
+          "required": false,
           "typeClasses": []
         },
-        "sessionId": {
+        "lastValidatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastValidatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionId",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sampleRateHz": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SampleRateHz",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -883,117 +1185,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-daw under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AssetSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1002,10 +1296,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "activeSources",
-          "cardinality": "MANY",
-          "displayName": "activeSources",
-          "linkTypeRid": "ri.AssetSource.source-feeds-session.WorkspaceSession",
+          "apiName": "workspaceSession",
+          "cardinality": "ONE",
+          "displayName": "workspaceSession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-asset-source.AssetSource",
           "objectTypeApiName": "WorkspaceSession",
           "status": "ACTIVE"
         }
@@ -1014,7 +1309,7 @@
         "aliases": [],
         "apiName": "AssetSource",
         "datasources": [],
-        "description": "A registered asset source providing media files or resources to the workspace.",
+        "description": "An external or local audio asset source registered for ingestion into the DAW workspace.",
         "displayName": "Asset Source",
         "icon": {
           "color": "#2D72D2",
@@ -1022,8 +1317,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sourceId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AssetSource.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1048,12 +1355,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AssetSource.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.AssetSource.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "format": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Format",
+            "rid": "ri.AssetSource.format",
             "status": {
               "type": "active"
             },
@@ -1072,24 +1403,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "ingestedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.AssetSource.registeredAt",
+            "displayName": "IngestedAt",
+            "rid": "ri.AssetSource.ingestedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceId": {
+          "isIngestible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsIngestible",
+            "rid": "ri.AssetSource.isIngestible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceId",
-            "rid": "ri.AssetSource.sourceId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AssetSource.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AssetSource.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1108,12 +1463,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUrl": {
+          "sourceUri": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUrl",
-            "rid": "ri.AssetSource.sourceUrl",
+            "displayName": "SourceUri",
+            "rid": "ri.AssetSource.sourceUri",
             "status": {
               "type": "active"
             },
@@ -1147,14 +1502,14 @@
         },
         "rid": "ri.AssetSource",
         "status": "ACTIVE",
-        "titleProperty": "sourceId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "AudioObjectBed": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1163,20 +1518,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "session",
+          "apiName": "workspaceSession",
           "cardinality": "ONE",
-          "displayName": "session",
-          "foreignKeyPropertyApiName": "sessionId",
-          "linkTypeRid": "ri.WorkspaceSession.bed-belongs-to-session.AudioObjectBed",
+          "displayName": "workspaceSession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-audio-object-bed.AudioObjectBed",
           "objectTypeApiName": "WorkspaceSession",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "renderingPlugins",
-          "cardinality": "MANY",
-          "displayName": "renderingPlugins",
-          "linkTypeRid": "ri.AudioObjectBed.bed-contains-plugin.PluginPackage",
-          "objectTypeApiName": "PluginPackage",
           "status": "ACTIVE"
         }
       ],
@@ -1184,7 +1531,7 @@
         "aliases": [],
         "apiName": "AudioObjectBed",
         "datasources": [],
-        "description": "A spatial audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates and ADM metadata per ITU-R BS.2076-3.",
+        "description": "An immersive audio bed configuration (stereo, 5.1, or 7.1.4) with normalized coordinates per ITU-R BS.2076-3.",
         "displayName": "Audio Object Bed",
         "icon": {
           "color": "#2D72D2",
@@ -1192,14 +1539,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "bedId",
+        "primaryKey": "entityId",
         "properties": {
-          "admMetadata": {
+          "admMetadataId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AdmMetadata",
-            "rid": "ri.AudioObjectBed.admMetadata",
+            "displayName": "AdmMetadataId",
+            "rid": "ri.AudioObjectBed.admMetadataId",
             "status": {
               "type": "active"
             },
@@ -1218,12 +1565,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bedId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BedId",
-            "rid": "ri.AudioObjectBed.bedId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AudioObjectBed.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "channelCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChannelCount",
+            "rid": "ri.AudioObjectBed.channelCount",
             "status": {
               "type": "active"
             },
@@ -1254,6 +1613,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AudioObjectBed.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1278,24 +1649,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "normalizedCoordinates": {
+          "isValidated": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "NormalizedCoordinates",
-            "rid": "ri.AudioObjectBed.normalizedCoordinates",
+            "displayName": "IsValidated",
+            "rid": "ri.AudioObjectBed.isValidated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "lastValidatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastValidatedAt",
+            "rid": "ri.AudioObjectBed.lastValidatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.AudioObjectBed.sessionId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AudioObjectBed.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AudioObjectBed.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sampleRateHz": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SampleRateHz",
+            "rid": "ri.AudioObjectBed.sampleRateHz",
             "status": {
               "type": "active"
             },
@@ -1329,14 +1736,14 @@
         },
         "rid": "ri.AudioObjectBed",
         "status": "ACTIVE",
-        "titleProperty": "bedId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KeyRotationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1345,10 +1752,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "rotationHistory",
-          "cardinality": "MANY",
-          "displayName": "rotationHistory",
-          "linkTypeRid": "ri.KeyRotationRecord.rotation-of-publisher.PublisherTrustRecord",
+          "apiName": "trustRecord",
+          "cardinality": "ONE",
+          "displayName": "trustRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PublisherTrustRecord.publisher-trust-key-rotation.KeyRotationRecord",
           "objectTypeApiName": "PublisherTrustRecord",
           "status": "ACTIVE"
         }
@@ -1357,7 +1765,7 @@
         "aliases": [],
         "apiName": "KeyRotationRecord",
         "datasources": [],
-        "description": "A record of a compare-and-swap key rotation event for a trusted publisher, retaining retired fingerprints.",
+        "description": "A compare-and-swap key rotation event for a trusted publisher's signing key.",
         "displayName": "Key Rotation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1365,8 +1773,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "rotationId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KeyRotationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "casMatched": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "CasMatched",
+            "rid": "ri.KeyRotationRecord.casMatched",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1385,6 +1817,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KeyRotationRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KeyRotationRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1427,6 +1871,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KeyRotationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "previousFingerprint": {
             "dataType": {
               "type": "string"
@@ -1439,24 +1895,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rotatedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RotatedAt",
-            "rid": "ri.KeyRotationRecord.rotatedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KeyRotationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rotationId": {
+          "retainedFingerprints": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RotationId",
-            "rid": "ri.KeyRotationRecord.rotationId",
+            "displayName": "RetainedFingerprints",
+            "rid": "ri.KeyRotationRecord.retainedFingerprints",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rotatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RotatedAt",
+            "rid": "ri.KeyRotationRecord.rotatedAt",
             "status": {
               "type": "active"
             },
@@ -1490,14 +1958,14 @@
         },
         "rid": "ri.KeyRotationRecord",
         "status": "ACTIVE",
-        "titleProperty": "rotationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PluginPackage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1506,20 +1974,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "signedPackages",
+          "apiName": "trustRecords",
           "cardinality": "MANY",
-          "displayName": "signedPackages",
-          "linkTypeRid": "ri.PluginPackage.plugin-signed-by-publisher.PublisherTrustRecord",
+          "displayName": "trustRecords",
+          "linkTypeRid": "ri.PluginPackage.plugin-package-publisher-trust.PublisherTrustRecord",
           "objectTypeApiName": "PublisherTrustRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "bed",
+          "apiName": "workspaceSessions",
+          "cardinality": "MANY",
+          "displayName": "workspaceSessions",
+          "linkTypeRid": "ri.PluginPackage.plugin-package-workspace-session.WorkspaceSession",
+          "objectTypeApiName": "WorkspaceSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "bed",
-          "foreignKeyPropertyApiName": "bedId",
-          "linkTypeRid": "ri.AudioObjectBed.bed-contains-plugin.PluginPackage",
-          "objectTypeApiName": "AudioObjectBed",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kami-daw-ontology-to-repository-anchor.PluginPackage",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kami-daw-ontology-to-canonical-parent.PluginPackage",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1527,7 +2012,7 @@
         "aliases": [],
         "apiName": "PluginPackage",
         "datasources": [],
-        "description": "A signed plugin package with publisher provenance, signature verification status, and installation state.",
+        "description": "A distributable audio-processing plugin artifact registered in the DAW workspace.",
         "displayName": "Plugin Package",
         "icon": {
           "color": "#2D72D2",
@@ -1535,14 +2020,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "packageId",
+        "primaryKey": "entityId",
         "properties": {
-          "bedId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BedId",
-            "rid": "ri.PluginPackage.bedId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PluginPackage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1567,6 +2052,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PluginPackage.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PluginPackage.entityId",
             "status": {
               "type": "active"
             },
@@ -1609,12 +2106,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "packageId": {
+          "isInstalled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsInstalled",
+            "rid": "ri.PluginPackage.isInstalled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PackageId",
-            "rid": "ri.PluginPackage.packageId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PluginPackage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1633,12 +2142,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureVerified": {
+          "publisherId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "SignatureVerified",
-            "rid": "ri.PluginPackage.signatureVerified",
+            "displayName": "PublisherId",
+            "rid": "ri.PluginPackage.publisherId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PluginPackage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1684,14 +2205,14 @@
         },
         "rid": "ri.PluginPackage",
         "status": "ACTIVE",
-        "titleProperty": "packageId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PublisherTrustRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1700,20 +2221,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "signingPublisher",
+          "apiName": "pluginPackages",
           "cardinality": "ONE",
-          "displayName": "signingPublisher",
-          "foreignKeyPropertyApiName": "packageId",
-          "linkTypeRid": "ri.PluginPackage.plugin-signed-by-publisher.PublisherTrustRecord",
+          "displayName": "pluginPackages",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PluginPackage.plugin-package-publisher-trust.PublisherTrustRecord",
           "objectTypeApiName": "PluginPackage",
           "status": "ACTIVE"
         },
         {
-          "apiName": "publisher",
-          "cardinality": "ONE",
-          "displayName": "publisher",
-          "foreignKeyPropertyApiName": "rotationId",
-          "linkTypeRid": "ri.KeyRotationRecord.rotation-of-publisher.PublisherTrustRecord",
+          "apiName": "rotationRecords",
+          "cardinality": "MANY",
+          "displayName": "rotationRecords",
+          "linkTypeRid": "ri.PublisherTrustRecord.publisher-trust-key-rotation.KeyRotationRecord",
           "objectTypeApiName": "KeyRotationRecord",
           "status": "ACTIVE"
         }
@@ -1722,7 +2242,7 @@
         "aliases": [],
         "apiName": "PublisherTrustRecord",
         "datasources": [],
-        "description": "A trust record for a distributed publisher including signing-key fingerprint, revocation list state, and rotation history.",
+        "description": "A trust record for a plugin publisher, including revocation list state and signing-key fingerprint.",
         "displayName": "Publisher Trust Record",
         "icon": {
           "color": "#2D72D2",
@@ -1730,8 +2250,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "publisherId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PublisherTrustRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1750,6 +2282,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PublisherTrustRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PublisherTrustRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1780,48 +2324,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuedAt": {
+          "isRevoked": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "IssuedAt",
-            "rid": "ri.PublisherTrustRecord.issuedAt",
+            "displayName": "IsRevoked",
+            "rid": "ri.PublisherTrustRecord.isRevoked",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRotationAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastRotationAt",
-            "rid": "ri.PublisherTrustRecord.lastRotationAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "nextUpdateAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "NextUpdateAt",
-            "rid": "ri.PublisherTrustRecord.nextUpdateAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "packageId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PackageId",
-            "rid": "ri.PublisherTrustRecord.packageId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PublisherTrustRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1840,24 +2360,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "revocationListVersion": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RevocationListVersion",
-            "rid": "ri.PublisherTrustRecord.revocationListVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PublisherTrustRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rotationId": {
+          "revocationListIssuedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "RotationId",
-            "rid": "ri.PublisherTrustRecord.rotationId",
+            "displayName": "RevocationListIssuedAt",
+            "rid": "ri.PublisherTrustRecord.revocationListIssuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revocationListNextUpdateAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RevocationListNextUpdateAt",
+            "rid": "ri.PublisherTrustRecord.revocationListNextUpdateAt",
             "status": {
               "type": "active"
             },
@@ -1876,12 +2408,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trustEnabled": {
+          "trustVersion": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "TrustEnabled",
-            "rid": "ri.PublisherTrustRecord.trustEnabled",
+            "displayName": "TrustVersion",
+            "rid": "ri.PublisherTrustRecord.trustVersion",
             "status": {
               "type": "active"
             },
@@ -1915,14 +2447,14 @@
         },
         "rid": "ri.PublisherTrustRecord",
         "status": "ACTIVE",
-        "titleProperty": "publisherId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "WorkspaceSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1931,20 +2463,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "activeBeds",
+          "apiName": "audioObjectBeds",
           "cardinality": "MANY",
-          "displayName": "activeBeds",
-          "linkTypeRid": "ri.WorkspaceSession.bed-belongs-to-session.AudioObjectBed",
+          "displayName": "audioObjectBeds",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-audio-object-bed.AudioObjectBed",
           "objectTypeApiName": "AudioObjectBed",
           "status": "ACTIVE"
         },
         {
-          "apiName": "session",
-          "cardinality": "ONE",
-          "displayName": "session",
-          "foreignKeyPropertyApiName": "sourceId",
-          "linkTypeRid": "ri.AssetSource.source-feeds-session.WorkspaceSession",
+          "apiName": "assetSources",
+          "cardinality": "MANY",
+          "displayName": "assetSources",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-asset-source.AssetSource",
           "objectTypeApiName": "AssetSource",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "pluginPackage",
+          "cardinality": "ONE",
+          "displayName": "pluginPackage",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PluginPackage.plugin-package-workspace-session.WorkspaceSession",
+          "objectTypeApiName": "PluginPackage",
           "status": "ACTIVE"
         }
       ],
@@ -1952,7 +2492,7 @@
         "aliases": [],
         "apiName": "WorkspaceSession",
         "datasources": [],
-        "description": "A single-screen workspace session tracking media/render state, active route, and theme configuration.",
+        "description": "An active DAW workspace session tracking open state, media/render context, and plugin load status.",
         "displayName": "Workspace Session",
         "icon": {
           "color": "#2D72D2",
@@ -1960,14 +2500,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sessionId",
+        "primaryKey": "entityId",
         "properties": {
-          "activeRoute": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActiveRoute",
-            "rid": "ri.WorkspaceSession.activeRoute",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkspaceSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1998,6 +2538,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.WorkspaceSession.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2022,12 +2574,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mediaState": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.WorkspaceSession.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastActiveAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastActiveAt",
+            "rid": "ri.WorkspaceSession.lastActiveAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MediaState",
-            "rid": "ri.WorkspaceSession.mediaState",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkspaceSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2046,36 +2622,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "renderEngine": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.WorkspaceSession.sessionId",
+            "displayName": "RenderEngine",
+            "rid": "ri.WorkspaceSession.renderEngine",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceId",
-            "rid": "ri.WorkspaceSession.sourceId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkspaceSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "themeId": {
+          "sessionName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ThemeId",
-            "rid": "ri.WorkspaceSession.themeId",
+            "displayName": "SessionName",
+            "rid": "ri.WorkspaceSession.sessionName",
             "status": {
               "type": "active"
             },
@@ -2109,57 +2685,179 @@
         },
         "rid": "ri.WorkspaceSession",
         "status": "ACTIVE",
-        "titleProperty": "sessionId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kamiDawOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kamiDawOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kami-daw-ontology-to-repository-anchor.PluginPackage",
+          "objectTypeApiName": "PluginPackage",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kamiDawOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kamiDawOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kami-daw-ontology-to-canonical-parent.PluginPackage",
+          "objectTypeApiName": "PluginPackage",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiDaw",
-    "description": "Ontology for the KAMI digital audio workstation covering audio-object beds, publisher trust management, plugin packages, and workspace rendering state.",
-    "displayName": "KAMI DAW Audio Workstation Ontology",
+    "description": "Governed ontology for the KAMI digital audio workstation covering plugin packages, audio-object beds, publisher trust, key rotation, and workspace sessions.",
+    "displayName": "KAMI DAW Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-daw-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PublisherTrustRecord } from './PublisherTrustRecord.js';
-import type { AudioObjectBed } from './AudioObjectBed.js';
+import type { WorkspaceSession } from './WorkspaceSession.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +20,36 @@ import type {
 
 export namespace PluginPackage {
   export type PropertyKeys =
-    | 'bedId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'installedAt'
-    | 'packageId'
+    | 'isInstalled'
+    | 'ontologyVerificationState'
     | 'packageName'
-    | 'signatureVerified'
+    | 'publisherId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'version';
 
   export interface Links {
-    readonly bed: $SingleLinkAccessor<AudioObjectBed>;
-    readonly signedPackages: PublisherTrustRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly trustRecords: PublisherTrustRecord.ObjectSet;
+    readonly workspaceSessions: WorkspaceSession.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BedId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bedId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +62,12 @@ export namespace PluginPackage {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,9 +89,15 @@ export namespace PluginPackage {
     /**
      *   property status: active
      *
-     *   display name: 'PackageId'
+     *   display name: 'IsInstalled'
      */
-    readonly packageId: $PropType['string'];
+    readonly isInstalled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +107,15 @@ export namespace PluginPackage {
     /**
      *   property status: active
      *
-     *   display name: 'SignatureVerified'
+     *   display name: 'PublisherId'
      */
-    readonly signatureVerified: $PropType['boolean'] | undefined;
+    readonly publisherId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +155,16 @@ export interface PluginPackage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PluginPackage';
-  primaryKeyApiName: 'packageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PluginPackage.ObjectSet;
     props: PluginPackage.Props;
     linksType: PluginPackage.Links;
     strictProps: PluginPackage.StrictProps;
-    requiredProps: 'packageId';
+    requiredProps: 'entityId';
     apiName: 'PluginPackage';
-    description: 'A signed plugin package with publisher provenance, signature verification status, and installation state.';
+    description: 'A distributable audio-processing plugin artifact registered in the DAW workspace.';
     displayName: 'Plugin Package';
     icon: {
       type: 'blueprint';
@@ -148,25 +173,27 @@ export interface PluginPackage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bed: $ObjectMetadata.Link<AudioObjectBed, false>;
-      signedPackages: $ObjectMetadata.Link<PublisherTrustRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      trustRecords: $ObjectMetadata.Link<PublisherTrustRecord, true>;
+      workspaceSessions: $ObjectMetadata.Link<WorkspaceSession, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'packageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BedId'
+       *   display name: 'CanonicalTargetId'
        */
-      bedId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +206,12 @@ export interface PluginPackage extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +233,15 @@ export interface PluginPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PackageId'
+       *   display name: 'IsInstalled'
        */
-      packageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isInstalled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +251,15 @@ export interface PluginPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SignatureVerified'
+       *   display name: 'PublisherId'
        */
-      signatureVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      publisherId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +281,7 @@ export interface PluginPackage extends $ObjectTypeDefinition {
     };
     rid: 'ri.PluginPackage';
     status: 'ACTIVE';
-    titleProperty: 'packageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +291,7 @@ export const PluginPackage = {
   type: 'object',
   apiName: 'PluginPackage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'packageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PluginPackage',

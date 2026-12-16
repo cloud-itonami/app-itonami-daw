@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateBedCoordinates {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    admMetadata: {
-      displayName: 'AdmMetadata';
+    admMetadataId: {
+      displayName: 'AdmMetadataId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     bedFormat: {
@@ -23,11 +23,17 @@ export namespace validateBedCoordinates {
       nullable: false;
       type: 'string';
     };
-    bedId: {
-      displayName: 'BedId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    channelCount: {
+      displayName: 'ChannelCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +47,12 @@ export namespace validateBedCoordinates {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,17 +65,35 @@ export namespace validateBedCoordinates {
       nullable: false;
       type: 'string';
     };
-    normalizedCoordinates: {
-      displayName: 'NormalizedCoordinates';
+    isValidated: {
+      displayName: 'IsValidated';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    sessionId: {
-      displayName: 'SessionId';
+    lastValidatedAt: {
+      displayName: 'LastValidatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sampleRateHz: {
+      displayName: 'SampleRateHz';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +110,36 @@ export namespace validateBedCoordinates {
   };
 
   /**
-   * Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.
+   * Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.
    */
   export interface Params {
-    readonly admMetadata: ActionParam.PrimitiveType<'string'>;
+    readonly admMetadataId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly bedFormat: ActionParam.PrimitiveType<'string'>;
 
-    readonly bedId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly channelCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly normalizedCoordinates: ActionParam.PrimitiveType<'string'>;
+    readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sessionId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sampleRateHz: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace validateBedCoordinates {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.
+     * Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateBedCoordinates.Params,
@@ -124,28 +164,33 @@ export namespace validateBedCoordinates {
 }
 
 /**
- * Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.
+ * Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} admMetadata
+ * @param {ActionParam.PrimitiveType<"string">} [admMetadataId]
  * @param {ActionParam.PrimitiveType<"string">} bedFormat
- * @param {ActionParam.PrimitiveType<"string">} bedId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} channelCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} normalizedCoordinates
- * @param {ActionParam.PrimitiveType<"string">} [sessionId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} sampleRateHz
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateBedCoordinates extends ActionDefinition<validateBedCoordinates.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateBedCoordinates';
-    description: 'Validates normalized audio-object coordinates against the bed format and emits ADM metadata per ITU-R BS.2076-3.';
+    description: 'Validates normalized audio-object coordinates against ITU-R BS.2076-3 ADM metadata requirements.';
     displayName: 'Validate Bed Coordinates';
     modifiedEntities: {
       AudioObjectBed: {
