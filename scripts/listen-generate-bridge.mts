@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, unlinkSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 
 export const ALLOWED_MODELS = ["musicgen-small"] as const;
 export type AllowedModel = (typeof ALLOWED_MODELS)[number];
+
+export const ALLOWED_SSH_HOSTS = ["gad"] as const;
+export type AllowedSshHost = (typeof ALLOWED_SSH_HOSTS)[number];
 
 export const MIN_DURATION_SEC = 4;
 export const MAX_DURATION_SEC = 30;
@@ -19,6 +22,10 @@ export const DEFAULT_BIND_HOST = "127.0.0.1";
 export const DEFAULT_BRIDGE_PORT = 18791;
 export const DEFAULT_AUDIO_GEN_BIN = "/home/gad/bin/audio-gen";
 export const DEFAULT_EXEC_TIMEOUT_MS = 120_000;
+export const REMOTE_AUDIO_GEN_TIMEOUT_MS = 300_000;
+
+const SAFE_BIN_PATH_PATTERN = /^\/[A-Za-z0-9._/-]+$/;
+const SAFE_REMOTE_WAV_PATTERN = /^\/tmp\/kami-dj-[A-Za-z0-9._-]+\.wav$/;
 
 const SECRET_PATTERNS: readonly RegExp[] = [
   /\bsk-[A-Za-z0-9_-]{16,}\b/,
@@ -98,6 +105,7 @@ export interface AudioGenInvocation {
 export interface BridgeReceipt {
   readonly ok: true;
   readonly mode: "dry-run" | "executed";
+  readonly target: "local" | AllowedSshHost;
   readonly proposalId: string;
   readonly model: AllowedModel;
   readonly durationSec: number;
@@ -111,16 +119,91 @@ export interface BridgeReceipt {
   readonly command: string;
   readonly args: readonly string[];
   readonly outPath: string;
+  readonly elapsedMs?: number;
+  readonly wavBytes?: number;
+  readonly wavSha256?: string;
+  readonly wavSampleRateHz?: number | null;
+  readonly wavChannels?: number | null;
+  readonly wavBitsPerSample?: number | null;
+  readonly remoteOutPath?: string;
+  readonly stderrTail?: string;
   readonly recordedAt: string;
+}
+
+export interface RemoteExecStep {
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly options: {
+    readonly shell: false;
+    readonly timeout: number;
+    readonly windowsHide: true;
+  };
+}
+
+export interface RemoteAudioGenPlan {
+  readonly sshHost: AllowedSshHost;
+  readonly remoteOutPath: string;
+  readonly localOutPath: string;
+  readonly generate: RemoteExecStep;
+  readonly fetch: RemoteExecStep;
+  readonly cleanup: RemoteExecStep;
 }
 
 export interface BridgeServerOptions {
   readonly host?: string;
   readonly port?: number;
   readonly allowExec?: boolean;
+  readonly sshHost?: AllowedSshHost;
   readonly audioGenBin?: string;
   readonly outDir?: string;
   readonly timeoutMs?: number;
+}
+
+export function validateSshHost(raw: unknown): AllowedSshHost {
+  if (typeof raw !== "string" || !(ALLOWED_SSH_HOSTS as readonly string[]).includes(raw)) {
+    throw new Error(`Disallowed SSH host "${String(raw)}"; only allowlisted hosts permitted: ${ALLOWED_SSH_HOSTS.join(", ")}`);
+  }
+  return raw as AllowedSshHost;
+}
+
+export function posixShellQuote(arg: string): string {
+  if (arg.includes("\0")) {
+    throw new Error("Null byte rejected in remote argument");
+  }
+  return `'${arg.replace(/'/g, "'\\''")}'`;
+}
+
+export function parseWavMetadata(bytes: Buffer): {
+  readonly isValidWav: boolean;
+  readonly sampleRateHz: number | null;
+  readonly channels: number | null;
+  readonly bitsPerSample: number | null;
+} {
+  if (bytes.length < 44) {
+    return { isValidWav: false, sampleRateHz: null, channels: null, bitsPerSample: null };
+  }
+  const riff = bytes.toString("ascii", 0, 4);
+  const wave = bytes.toString("ascii", 8, 12);
+  if (riff !== "RIFF" || wave !== "WAVE") {
+    return { isValidWav: false, sampleRateHz: null, channels: null, bitsPerSample: null };
+  }
+  let offset = 12;
+  while (offset + 8 <= bytes.length) {
+    const chunkId = bytes.toString("ascii", offset, offset + 4);
+    const chunkSize = bytes.readUInt32LE(offset + 4);
+    if (chunkId === "fmt " && chunkSize >= 16 && offset + 8 + 16 <= bytes.length) {
+      return {
+        isValidWav: true,
+        channels: bytes.readUInt16LE(offset + 10),
+        sampleRateHz: bytes.readUInt32LE(offset + 12),
+        bitsPerSample: bytes.readUInt16LE(offset + 22),
+      };
+    }
+    const next = offset + 8 + chunkSize + (chunkSize % 2);
+    if (next <= offset) break;
+    offset = next;
+  }
+  return { isValidWav: true, sampleRateHz: null, channels: null, bitsPerSample: null };
 }
 
 export function isLoopbackHost(host: string): boolean {
@@ -359,10 +442,81 @@ export function buildAudioGenInvocation(
   };
 }
 
-function buildReceipt(req: ValidatedGenerationRequest, invocation: AudioGenInvocation, mode: "dry-run" | "executed"): BridgeReceipt {
+export function buildRemoteAudioGenPlan(
+  req: ValidatedGenerationRequest,
+  opts: {
+    readonly sshHost: AllowedSshHost;
+    readonly audioGenBin?: string;
+    readonly outDir?: string;
+    readonly timeoutMs?: number;
+    readonly nonce?: string;
+  },
+): RemoteAudioGenPlan {
+  const sshHost = validateSshHost(opts.sshHost);
+  const audioGenBin = opts.audioGenBin ?? DEFAULT_AUDIO_GEN_BIN;
+  if (!SAFE_BIN_PATH_PATTERN.test(audioGenBin)) {
+    throw new Error(`Invalid audioGenBin path: ${audioGenBin}`);
+  }
+  const safeId = req.proposalId.replace(/[^A-Za-z0-9._-]/g, "_");
+  const rawNonce = opts.nonce ?? randomUUID().slice(0, 8);
+  const safeNonce = rawNonce.replace(/[^A-Za-z0-9._-]/g, "");
+  const remoteOutPath = `/tmp/kami-dj-${safeId}-${req.seed}-${safeNonce}.wav`;
+  if (!SAFE_REMOTE_WAV_PATTERN.test(remoteOutPath)) {
+    throw new Error(`Unsafe remote output path generated: ${remoteOutPath}`);
+  }
+  const outDir = opts.outDir ?? tmpdir();
+  const localOutPath = join(outDir, `kami-dj-${safeId}-${req.seed}-${safeNonce}.wav`);
+  const timeoutMs = opts.timeoutMs ?? REMOTE_AUDIO_GEN_TIMEOUT_MS;
+  const remoteArgv = [
+    audioGenBin,
+    "--model",
+    req.model,
+    "--modality",
+    "music",
+    "--prompt",
+    req.stylePrompt,
+    "--seconds",
+    String(req.durationSec),
+    "--seed",
+    String(req.seed),
+    "--out",
+    remoteOutPath,
+  ];
+  const remoteCmd = remoteArgv.map(posixShellQuote).join(" ");
+  const cleanupCmd = `rm -f ${posixShellQuote(remoteOutPath)}`;
+  const sshBase = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"];
+  return {
+    sshHost,
+    remoteOutPath,
+    localOutPath,
+    generate: {
+      command: "ssh",
+      args: [...sshBase, sshHost, "--", remoteCmd],
+      options: { shell: false, timeout: timeoutMs, windowsHide: true },
+    },
+    fetch: {
+      command: "scp",
+      args: ["-q", ...sshBase, `${sshHost}:${remoteOutPath}`, localOutPath],
+      options: { shell: false, timeout: 60_000, windowsHide: true },
+    },
+    cleanup: {
+      command: "ssh",
+      args: [...sshBase, sshHost, "--", cleanupCmd],
+      options: { shell: false, timeout: 15_000, windowsHide: true },
+    },
+  };
+}
+
+function buildReceipt(
+  req: ValidatedGenerationRequest,
+  invocation: AudioGenInvocation,
+  mode: "dry-run" | "executed",
+  extra: Partial<BridgeReceipt> = {},
+): BridgeReceipt {
   return {
     ok: true,
     mode,
+    target: extra.target ?? "local",
     proposalId: req.proposalId,
     model: req.model,
     durationSec: req.durationSec,
@@ -376,20 +530,51 @@ function buildReceipt(req: ValidatedGenerationRequest, invocation: AudioGenInvoc
     command: invocation.command,
     args: invocation.args,
     outPath: invocation.outPath,
+    ...extra,
     recordedAt: new Date().toISOString(),
   };
 }
 
-async function runAudioGen(invocation: AudioGenInvocation): Promise<void> {
-  await new Promise<void>((resolvePromise, rejectPromise) => {
-    execFile(invocation.command, [...invocation.args], invocation.options, (err) => {
+function execStep(step: RemoteExecStep): Promise<{ stdout: string; stderr: string }> {
+  return new Promise((resolvePromise, rejectPromise) => {
+    execFile(step.command, [...step.args], step.options, (err, stdout, stderr) => {
       if (err) {
-        rejectPromise(err);
+        const detail = stderr ? `${err.message}: ${stderr.trim().slice(-400)}` : err.message;
+        rejectPromise(new Error(detail));
         return;
       }
-      resolvePromise();
+      resolvePromise({ stdout: String(stdout ?? ""), stderr: String(stderr ?? "") });
     });
   });
+}
+
+async function runAudioGen(invocation: AudioGenInvocation): Promise<{ elapsedMs: number; stderrTail: string }> {
+  const started = Date.now();
+  const { stderr } = await execStep({
+    command: invocation.command,
+    args: invocation.args,
+    options: invocation.options,
+  });
+  return { elapsedMs: Date.now() - started, stderrTail: stderr.trim().slice(-600) };
+}
+
+async function runRemoteAudioGen(plan: RemoteAudioGenPlan): Promise<{ elapsedMs: number; stderrTail: string }> {
+  const started = Date.now();
+  try {
+    const genRes = await execStep(plan.generate);
+    await execStep(plan.fetch);
+    const bytes = readFileSync(plan.localOutPath);
+    const meta = parseWavMetadata(bytes);
+    if (!meta.isValidWav) {
+      throw new Error("Fetched remote output is not a valid RIFF/WAVE file");
+    }
+    return {
+      elapsedMs: Date.now() - started,
+      stderrTail: `${genRes.stdout}\n${genRes.stderr}`.trim().slice(-600),
+    };
+  } finally {
+    await execStep(plan.cleanup).catch(() => undefined);
+  }
 }
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
@@ -398,7 +583,6 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(body, "utf8"),
     "cache-control": "no-store",
-    "access-control-allow-origin": "null",
   });
   res.end(body);
 }
@@ -425,6 +609,10 @@ function applyLoopbackCors(req: IncomingMessage, res: ServerResponse): void {
   }
   res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
   res.setHeader("access-control-allow-headers", "content-type");
+  res.setHeader(
+    "access-control-expose-headers",
+    "x-kami-mode, x-kami-target, x-kami-model, x-kami-duration-ms, x-kami-raw-audio-bytes-sent",
+  );
 }
 
 function readBoundedBody(req: IncomingMessage): Promise<string> {
@@ -449,6 +637,7 @@ export function createBridgeServer(options: BridgeServerOptions = {}): Server {
   const host = options.host ?? DEFAULT_BIND_HOST;
   const port = options.port ?? DEFAULT_BRIDGE_PORT;
   const allowExec = options.allowExec === true;
+  const sshHost = options.sshHost !== undefined ? validateSshHost(options.sshHost) : undefined;
   if (!isLoopbackHost(host)) {
     throw new Error(`Refusing non-loopback bind host "${host}"; only 127.0.0.1/localhost permitted`);
   }
@@ -473,6 +662,8 @@ export function createBridgeServer(options: BridgeServerOptions = {}): Server {
         service: "kami-daw-listen-generate-bridge",
         host,
         allowExec,
+        executionTarget: sshHost ?? "local",
+        sshHost: sshHost ?? null,
         egressDefault: "egress-off",
         rawAudioBytesAccepted: 0,
         models: ALLOWED_MODELS,
@@ -508,6 +699,59 @@ export function createBridgeServer(options: BridgeServerOptions = {}): Server {
         return;
       }
 
+      if (sshHost) {
+        const plan = buildRemoteAudioGenPlan(validated.request, {
+          sshHost,
+          audioGenBin: options.audioGenBin,
+          outDir: options.outDir,
+          timeoutMs: options.timeoutMs,
+        });
+        if (!allowExec) {
+          sendJson(
+            res,
+            200,
+            buildReceipt(
+              validated.request,
+              { command: plan.generate.command, args: plan.generate.args, outPath: plan.localOutPath, options: plan.generate.options },
+              "dry-run",
+              { target: sshHost, remoteOutPath: plan.remoteOutPath },
+            ),
+          );
+          return;
+        }
+        try {
+          const { elapsedMs } = await runRemoteAudioGen(plan);
+          const wavBytes = readFileSync(plan.localOutPath);
+          res.writeHead(200, {
+            "content-type": "audio/wav",
+            "content-length": wavBytes.length,
+            "cache-control": "no-store",
+            "x-kami-mode": "executed",
+            "x-kami-target": sshHost,
+            "x-kami-model": validated.request.model,
+            "x-kami-duration-ms": String(elapsedMs),
+            "x-kami-raw-audio-bytes-sent": "0",
+          });
+          res.end(wavBytes);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "remote audio-gen execution failed";
+          sendJson(res, 502, {
+            ok: false,
+            code: "audio_gen_failed",
+            target: sshHost,
+            reason: message,
+            mode: "executed",
+          });
+        } finally {
+          try {
+            unlinkSync(plan.localOutPath);
+          } catch {
+            // ignore if file was never created
+          }
+        }
+        return;
+      }
+
       const invocation = buildAudioGenInvocation(validated.request, {
         audioGenBin: options.audioGenBin,
         outDir: options.outDir,
@@ -515,19 +759,21 @@ export function createBridgeServer(options: BridgeServerOptions = {}): Server {
       });
 
       if (!allowExec) {
-        sendJson(res, 200, buildReceipt(validated.request, invocation, "dry-run"));
+        sendJson(res, 200, buildReceipt(validated.request, invocation, "dry-run", { target: "local" }));
         return;
       }
 
       try {
-        await runAudioGen(invocation);
+        const { elapsedMs } = await runAudioGen(invocation);
         const wavBytes = readFileSync(invocation.outPath);
         res.writeHead(200, {
           "content-type": "audio/wav",
           "content-length": wavBytes.length,
           "cache-control": "no-store",
           "x-kami-mode": "executed",
+          "x-kami-target": "local",
           "x-kami-model": validated.request.model,
+          "x-kami-duration-ms": String(elapsedMs),
           "x-kami-raw-audio-bytes-sent": "0",
         });
         res.end(wavBytes);
@@ -536,6 +782,7 @@ export function createBridgeServer(options: BridgeServerOptions = {}): Server {
         sendJson(res, 502, {
           ok: false,
           code: "audio_gen_failed",
+          target: "local",
           reason: message,
           mode: "executed",
         });
@@ -554,6 +801,14 @@ function readArgValue(argv: readonly string[], flag: string): string | undefined
 }
 
 async function runCli(argv: readonly string[]): Promise<void> {
+  const sshHostRaw = readArgValue(argv, "--ssh-host");
+  const sshHost = sshHostRaw !== undefined ? validateSshHost(sshHostRaw) : undefined;
+  const timeoutRaw = readArgValue(argv, "--timeout-ms");
+  const timeoutMs = timeoutRaw ? Number(timeoutRaw) : undefined;
+  if (timeoutMs !== undefined && (!Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 900_000)) {
+    throw new Error(`Invalid --timeout-ms: ${String(timeoutRaw)}`);
+  }
+
   if (argv.includes("--serve")) {
     const host = readArgValue(argv, "--host") ?? DEFAULT_BIND_HOST;
     const portRaw = readArgValue(argv, "--port");
@@ -564,7 +819,7 @@ async function runCli(argv: readonly string[]): Promise<void> {
     const allowExec = argv.includes("--allow-exec");
     const audioGenBin = readArgValue(argv, "--audio-gen-bin") ?? DEFAULT_AUDIO_GEN_BIN;
     const outDir = readArgValue(argv, "--out-dir");
-    const server = createBridgeServer({ host, port, allowExec, audioGenBin, outDir });
+    const server = createBridgeServer({ host, port, allowExec, sshHost, audioGenBin, outDir, timeoutMs });
     server.listen(port, host, () => {
       const addr = server.address();
       const boundPort = typeof addr === "object" && addr ? addr.port : port;
@@ -574,6 +829,8 @@ async function runCli(argv: readonly string[]): Promise<void> {
           event: "listening",
           url: `http://${host}:${boundPort}`,
           allowExec,
+          executionTarget: sshHost ?? "local",
+          sshHost: sshHost ?? null,
           rawAudioBytesAccepted: 0,
         }),
       );
@@ -585,7 +842,7 @@ async function runCli(argv: readonly string[]): Promise<void> {
   const fileArg = readArgValue(argv, "--proposal-file");
   if (!jsonArg && !fileArg) {
     console.error(
-      "Usage: node scripts/listen-generate-bridge.mts (--serve [--port 18791] [--allow-exec] | --validate-json '<json>' | --proposal-file <path>) [--execute]",
+      "Usage: node scripts/listen-generate-bridge.mts (--serve [--port 18791] [--allow-exec] [--ssh-host gad] | --validate-json '<json>' | --proposal-file <path>) [--execute] [--ssh-host gad] [--out-dir <dir>]",
     );
     process.exit(1);
   }
@@ -600,15 +857,72 @@ async function runCli(argv: readonly string[]): Promise<void> {
 
   const audioGenBin = readArgValue(argv, "--audio-gen-bin") ?? DEFAULT_AUDIO_GEN_BIN;
   const outDir = readArgValue(argv, "--out-dir");
-  const invocation = buildAudioGenInvocation(validated.request, { audioGenBin, outDir });
 
-  if (argv.includes("--execute")) {
-    await runAudioGen(invocation);
-    console.log(JSON.stringify(buildReceipt(validated.request, invocation, "executed"), null, 2));
+  if (sshHost) {
+    const plan = buildRemoteAudioGenPlan(validated.request, { sshHost, audioGenBin, outDir, timeoutMs });
+    const inv: AudioGenInvocation = {
+      command: plan.generate.command,
+      args: plan.generate.args,
+      outPath: plan.localOutPath,
+      options: plan.generate.options,
+    };
+    if (argv.includes("--execute")) {
+      const { elapsedMs, stderrTail } = await runRemoteAudioGen(plan);
+      const bytes = readFileSync(plan.localOutPath);
+      const meta = parseWavMetadata(bytes);
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      console.log(
+        JSON.stringify(
+          buildReceipt(validated.request, inv, "executed", {
+            target: sshHost,
+            remoteOutPath: plan.remoteOutPath,
+            elapsedMs,
+            wavBytes: bytes.length,
+            wavSha256: sha256,
+            wavSampleRateHz: meta.sampleRateHz,
+            wavChannels: meta.channels,
+            wavBitsPerSample: meta.bitsPerSample,
+            stderrTail,
+          }),
+          null,
+          2,
+        ),
+      );
+      return;
+    }
+    console.log(
+      JSON.stringify(buildReceipt(validated.request, inv, "dry-run", { target: sshHost, remoteOutPath: plan.remoteOutPath }), null, 2),
+    );
     return;
   }
 
-  console.log(JSON.stringify(buildReceipt(validated.request, invocation, "dry-run"), null, 2));
+  const invocation = buildAudioGenInvocation(validated.request, { audioGenBin, outDir, timeoutMs });
+
+  if (argv.includes("--execute")) {
+    const { elapsedMs, stderrTail } = await runAudioGen(invocation);
+    const bytes = readFileSync(invocation.outPath);
+    const meta = parseWavMetadata(bytes);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    console.log(
+      JSON.stringify(
+        buildReceipt(validated.request, invocation, "executed", {
+          target: "local",
+          elapsedMs,
+          wavBytes: bytes.length,
+          wavSha256: sha256,
+          wavSampleRateHz: meta.sampleRateHz,
+          wavChannels: meta.channels,
+          wavBitsPerSample: meta.bitsPerSample,
+          stderrTail,
+        }),
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+
+  console.log(JSON.stringify(buildReceipt(validated.request, invocation, "dry-run", { target: "local" }), null, 2));
 }
 
 const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1]);

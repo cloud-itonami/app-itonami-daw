@@ -2689,9 +2689,15 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .daw-dj{margin:var(--hig-spacing-4) var(--hig-spacing-4) 0;padding:var(--hig-spacing-4);border-radius:var(--hig-radius-large);border:var(--hig-hairline) solid var(--hig-color-separator);background:var(--hig-color-secondary-system-background);display:grid;gap:var(--hig-spacing-3)}
 .daw-dj-header{display:flex;align-items:center;flex-wrap:wrap;gap:var(--hig-spacing-2)}
 .daw-dj-header h2{margin:0;font-size:var(--hig-text-headline-font-size)}
-.daw-dj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--hig-spacing-3)}
-.daw-dj-card{padding:var(--hig-spacing-3);border-radius:var(--hig-radius-md);border:var(--hig-hairline) solid var(--hig-color-separator);background:var(--hig-color-tertiary-system-background);display:grid;gap:var(--hig-spacing-2)}
-.daw-dj-card textarea{width:100%;min-height:64px;font-family:var(--hig-font-mono)}
+.daw-dj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--hig-spacing-3)}
+.daw-dj-card{padding:var(--hig-spacing-3);border-radius:var(--hig-radius-md);border:var(--hig-hairline) solid var(--hig-color-separator);background:var(--hig-color-tertiary-system-background);display:grid;gap:var(--hig-spacing-2);align-content:start}
+.daw-dj-card textarea{width:100%;min-height:64px;box-sizing:border-box;font-family:var(--hig-font-mono)}
+.daw-dj-fields,.daw-dj-actions{flex-wrap:wrap;gap:var(--hig-spacing-2)}
+.daw-dj-input-bpm{width:4.5rem}
+.daw-dj-input-sec{width:3.5rem}
+.daw-dj-input-seed{width:7.5rem}
+.daw-dj-consent{display:grid;gap:var(--hig-spacing-1)}
+.daw-dj-url{width:100%;box-sizing:border-box;font-family:var(--hig-font-mono)}
 .daw-dj-badges{display:flex;flex-wrap:wrap;gap:var(--hig-spacing-2)}
 .daw-dj-badge{padding:2px var(--hig-spacing-2);border-radius:var(--hig-radius-capsule);border:var(--hig-hairline) solid var(--hig-color-separator);background:var(--hig-color-system-background);color:var(--hig-color-label);font-size:var(--hig-text-caption1-font-size);white-space:nowrap}
 .daw-dj-alert{color:var(--hig-palette-orange);font-weight:700}

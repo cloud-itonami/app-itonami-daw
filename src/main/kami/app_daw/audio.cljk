@@ -683,6 +683,7 @@
       src)))
 
 (defn- start-buffer-listening! [buffer crossfade cutoff-hz mode]
+  (stop-dj-all!)
   (let [ctx (audio-context)
         analyser (.createAnalyser ctx)
         deck-a-gain (.createGain ctx)
@@ -779,9 +780,9 @@
           prev-rms (double (or (:prev-rms tracker-state) 0.0))
           prev-onset (double (or (:last-onset-sec tracker-state) -1.0))
           delta (- rms prev-rms)
-          is-onset? (and (> rms 0.06)
-                         (> delta 0.045)
-                         (>= (- now-sec prev-onset) 0.18))
+          is-onset? (and (> rms 0.035)
+                         (> delta 0.02)
+                         (>= (- now-sec prev-onset) 0.25))
           cutoff-sec (- now-sec 12.0)
           kept-onsets (->> (or (:onsets tracker-state) [])
                            (filter #(>= % cutoff-sec))

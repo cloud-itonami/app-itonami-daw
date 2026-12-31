@@ -7,12 +7,16 @@ import {
   MIN_DURATION_SEC,
   RESERVED_YATAVERSE_PORT,
   buildAudioGenInvocation,
+  buildRemoteAudioGenPlan,
   clampDurationSec,
   createBridgeServer,
   isLoopbackHost,
   isLoopbackUrl,
+  parseWavMetadata,
+  posixShellQuote,
   sanitizePrompt,
   validateGenerationRequest,
+  validateSshHost,
 } from "./listen-generate-bridge.mts";
 
 const VALID_REQUEST = {
@@ -183,6 +187,94 @@ describe("AWAI-5008 listen-generate-bridge", () => {
       assert.equal(receipt.rawAudioBytesSent, 0);
       assert.equal(receipt.egressMode, "loopback-bridge");
       assert.equal(receipt.model, "musicgen-small");
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+    }
+  });
+
+  it("allowlists only gad for --ssh-host, quotes remote args safely, and preserves loopback CORS", async () => {
+    assert.equal(validateSshHost("gad"), "gad");
+    for (const bad of ["evil.example", "-oProxyCommand=id", "root@gad", "gad;id", "", null, undefined]) {
+      assert.throws(() => validateSshHost(bad));
+    }
+
+    assert.equal(posixShellQuote("a'b $(id) ; rm -rf /"), "'a'\\''b $(id) ; rm -rf /'");
+    assert.throws(() => posixShellQuote("bad\0arg"));
+
+    const trickyPrompt = "warm pad 'jazz' $(id); rm -rf /";
+    const validated = validateGenerationRequest({ ...VALID_REQUEST, stylePrompt: trickyPrompt });
+    assert.equal(validated.ok, true);
+    if (!validated.ok) return;
+
+    const plan = buildRemoteAudioGenPlan(validated.request, {
+      sshHost: "gad",
+      outDir: "/tmp/kami-dj-test",
+      nonce: "deadbeef",
+    });
+    assert.equal(plan.generate.command, "ssh");
+    assert.equal(plan.generate.options.shell, false);
+    assert.equal(plan.fetch.command, "scp");
+    assert.equal(plan.fetch.options.shell, false);
+    assert.equal(plan.cleanup.command, "ssh");
+    assert.equal(plan.cleanup.options.shell, false);
+    assert.ok(plan.generate.args.includes("BatchMode=yes"));
+    assert.ok(plan.generate.args.includes("gad"));
+    assert.match(plan.remoteOutPath, /^\/tmp\/kami-dj-[A-Za-z0-9._-]+\.wav$/);
+    const remoteCmd = plan.generate.args[plan.generate.args.length - 1];
+    assert.ok(remoteCmd.includes(posixShellQuote(trickyPrompt)));
+    assert.ok(plan.cleanup.args[plan.cleanup.args.length - 1].startsWith("rm -f "));
+
+    assert.throws(() => createBridgeServer({ host: "127.0.0.1", port: 0, sshHost: "evil" as "gad" }));
+
+    const wav = Buffer.alloc(44);
+    wav.write("RIFF", 0, "ascii");
+    wav.writeUInt32LE(36, 4);
+    wav.write("WAVE", 8, "ascii");
+    wav.write("fmt ", 12, "ascii");
+    wav.writeUInt32LE(16, 16);
+    wav.writeUInt16LE(1, 20);
+    wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(32000, 24);
+    wav.writeUInt16LE(16, 34);
+    assert.deepEqual(parseWavMetadata(wav), {
+      isValidWav: true,
+      sampleRateHz: 32000,
+      channels: 1,
+      bitsPerSample: 16,
+    });
+
+    const server = createBridgeServer({ host: "127.0.0.1", port: 0, allowExec: false, sshHost: "gad" });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const addr = server.address();
+    assert.ok(addr && typeof addr === "object");
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+    try {
+      const origin = "http://127.0.0.1:9630";
+      const healthRes = await fetch(`${baseUrl}/health`, { headers: { Origin: origin } });
+      assert.equal(healthRes.status, 200);
+      assert.equal(healthRes.headers.get("access-control-allow-origin"), origin);
+      const health = (await healthRes.json()) as { executionTarget: string; sshHost: string | null };
+      assert.equal(health.executionTarget, "gad");
+      assert.equal(health.sshHost, "gad");
+
+      const deniedRes = await fetch(`${baseUrl}/generate`, {
+        method: "POST",
+        headers: { "content-type": "application/json", Origin: origin },
+        body: JSON.stringify({ ...VALID_REQUEST, consentGranted: false }),
+      });
+      assert.equal(deniedRes.status, 403);
+      assert.equal(deniedRes.headers.get("access-control-allow-origin"), origin);
+
+      const okRes = await fetch(`${baseUrl}/generate`, {
+        method: "POST",
+        headers: { "content-type": "application/json", Origin: origin },
+        body: JSON.stringify(VALID_REQUEST),
+      });
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.headers.get("access-control-allow-origin"), origin);
+      const receipt = (await okRes.json()) as { target: string; rawAudioBytesSent: number };
+      assert.equal(receipt.target, "gad");
+      assert.equal(receipt.rawAudioBytesSent, 0);
     } finally {
       await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
     }

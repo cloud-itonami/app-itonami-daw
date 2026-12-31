@@ -698,7 +698,7 @@
                           #(when-let [{:keys [snapshot transition tracker]} (audio/sample-listen-frame! @listen-tracker)]
                              (reset! listen-tracker tracker)
                              (swap! state update :dj assoc :snapshot snapshot :transition transition))
-                          150))
+                          40))
                  (swap! state update :dj assoc :listening? true
                         :status (str "Listening locally (" (name mode) ", rawAudioBytesSent=0)"))))
         (.catch (fn [err]
@@ -924,41 +924,44 @@
         [:textarea {:value (:proposal/style-prompt prop)
                     :aria-label "AI DJ generation prompt"
                     :max-length listen/max-prompt-length
-                    :on-change #(swap! state update-in [:dj :proposal :proposal/style-prompt] (fn [_] (.. % -target -value)))}]]
-       [:div.daw-row
+                    :on-change #(let [val (.. % -target -value)]
+                                  (swap! state assoc-in [:dj :proposal :proposal/style-prompt] val))}]]
+       [:div.daw-row.daw-dj-fields
         [:label "BPM"
-         [:input {:type "number" :min 60 :max 190 :step 0.5
-                  :value (or (:proposal/bpm prop) "")
-                  :placeholder "unmeasured"
-                  :aria-label "AI DJ proposal BPM"
-                  :on-change #(let [v (js/parseFloat (.. % -target -value))]
-                                (swap! state update-in [:dj :proposal] assoc
-                                       :proposal/bpm (if (js/Number.isFinite v) v nil)
-                                       :proposal/bpm-status (if (js/Number.isFinite v) :hypothesis :unmeasured)))}]]
+         [:input.daw-dj-input-bpm {:type "number" :min 60 :max 190 :step 0.5
+                                   :value (or (:proposal/bpm prop) "")
+                                   :placeholder "auto"
+                                   :aria-label "AI DJ proposal BPM"
+                                   :on-change #(let [v (js/parseFloat (.. % -target -value))]
+                                                 (swap! state update-in [:dj :proposal] assoc
+                                                        :proposal/bpm (if (js/Number.isFinite v) v nil)
+                                                        :proposal/bpm-status (if (js/Number.isFinite v) :hypothesis :unmeasured)))}]]
         [:label "Sec"
-         [:input {:type "number" :min listen/min-duration-sec :max listen/max-duration-sec :step 1
-                  :value (:proposal/duration-sec prop)
-                  :aria-label "AI DJ proposal duration seconds"
-                  :on-change #(swap! state update-in [:dj :proposal :proposal/duration-sec]
-                                     (fn [_] (listen/clamp-duration-sec (js/parseInt (.. % -target -value) 10))))}]]
+         [:input.daw-dj-input-sec {:type "number" :min listen/min-duration-sec :max listen/max-duration-sec :step 1
+                                   :value (:proposal/duration-sec prop)
+                                   :aria-label "AI DJ proposal duration seconds"
+                                   :on-change #(let [v (listen/clamp-duration-sec (js/parseInt (.. % -target -value) 10))]
+                                                 (swap! state assoc-in [:dj :proposal :proposal/duration-sec] v))}]]
         [:label "Seed"
-         [:input {:type "number" :min 0 :max 2147483647 :step 1
-                  :value (:proposal/seed prop)
-                  :aria-label "AI DJ proposal seed"
-                  :on-change #(let [v (js/parseInt (.. % -target -value) 10)]
-                                (when (js/Number.isFinite v)
-                                  (swap! state update-in [:dj :proposal :proposal/seed] (fn [_] (max 0 v)))))}]]]
-       [:div.daw-row
+         [:input.daw-dj-input-seed {:type "number" :min 0 :max 2147483647 :step 1
+                                    :value (:proposal/seed prop)
+                                    :aria-label "AI DJ proposal seed"
+                                    :on-change #(let [v (js/parseInt (.. % -target -value) 10)]
+                                                  (when (js/Number.isFinite v)
+                                                    (swap! state assoc-in [:dj :proposal :proposal/seed] (max 0 v))))}]]]
+       [:div.daw-dj-consent
         [:label [:input {:type "checkbox"
                          :checked (boolean (:bridge-consent? dj))
                          :aria-label "Consent to loopback bridge metadata request"
-                         :on-change #(swap! state update :dj assoc :bridge-consent? (.. % -target -checked))}]
+                         :on-change #(let [checked (.. % -target -checked)]
+                                       (swap! state update :dj assoc :bridge-consent? checked))}]
          "Consent loopback bridge"]
-        [:input {:type "text"
-                 :value (:bridge-url dj)
-                 :aria-label "Loopback bridge URL"
-                 :on-change #(swap! state update :dj assoc :bridge-url (.. % -target -value))}]]
-       [:div.daw-row
+        [:input.daw-dj-url {:type "text"
+                            :value (:bridge-url dj)
+                            :aria-label "Loopback bridge URL"
+                            :on-change #(let [val (.. % -target -value)]
+                                          (swap! state update :dj assoc :bridge-url val))}]]
+       [:div.daw-row.daw-dj-actions
         (dds/button "Propose from Room"
                     {:type :outline :size "sm"
                      :attrs {:aria-label "Refresh AI DJ proposal from room features"
@@ -990,7 +993,7 @@
         [:span.daw-dj-badge (str "Rate " (.toFixed rate 2) "x")]
         (when-let [lbl (:deck-b-label dj)]
           [:span.daw-dj-badge lbl])]
-       [:div.daw-row
+       [:div.daw-row.daw-dj-actions
         (dds/button (if (:deck-b-playing? dj) "■ Stop Deck B" "▶ Play Deck B")
                     {:type :outline :size "sm"
                      :attrs {:aria-label "Toggle Deck B playback"
