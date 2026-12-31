@@ -139,4 +139,84 @@
     (:authority :none-data-only)
     (:meaning "Ingests an external or local audio asset source into the DAW workspace for processing."))
 
+  (class :kami-daw-ontology/ListeningSession
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/workspaceSessionId :kami-daw-ontology/sourceMode :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "rawAudioBytesSent must be strictly 0; raw audio never leaves the host.")
+    (:meaning "A local acoustic listening session for room audio feature extraction (AWAI-5008)."))
+
+  (class :kami-daw-ontology/AudioFeatureSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/listeningSessionId :kami-daw-ontology/rmsLinear :kami-daw-ontology/rmsDbfs :kami-daw-ontology/spectralCentroidHz :kami-daw-ontology/bpmStatus :kami-daw-ontology/keyStatus :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "Low-confidence BPM or key remains absent with status unmeasured; rawAudioBytesSent must be strictly 0.")
+    (:meaning "Derived local acoustic features extracted via WebAudio AnalyserNode."))
+
+  (class :kami-daw-ontology/GenerationProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/featureSnapshotId :kami-daw-ontology/stylePrompt :kami-daw-ontology/durationSec :kami-daw-ontology/seed :kami-daw-ontology/model :kami-daw-ontology/epistemicStatus :kami-daw-ontology/egressMode :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "Artist impersonation cues are forbidden, durationSec is bounded 4..30, default egressMode is egress-off, and rawAudioBytesSent is 0.")
+    (:meaning "Deterministic music generation proposal derived from local acoustic features."))
+
+  (class :kami-daw-ontology/DeckTransitionPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/proposalId :kami-daw-ontology/playbackRate :kami-daw-ontology/crossfadeSec :kami-daw-ontology/crossfadeCurve :kami-daw-ontology/filterCutoffHz :kami-daw-ontology/loopBars :kami-daw-ontology/epistemicStatus :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "playbackRate is clamped to 0.75..1.35 and crossfadeCurve is equal-power.")
+    (:meaning "Bounded 2-deck DJ transition plan blending generated Deck B into room Deck A."))
+
+  (relation :kami-daw-ontology/workspaceSessionListeningSession
+    (:from :kami-daw-ontology/WorkspaceSession)
+    (:to :kami-daw-ontology/ListeningSession)
+    (:foreign-key :kami-daw-ontology/workspaceSessionId))
+
+  (relation :kami-daw-ontology/listeningSessionFeatureSnapshot
+    (:from :kami-daw-ontology/ListeningSession)
+    (:to :kami-daw-ontology/AudioFeatureSnapshot)
+    (:foreign-key :kami-daw-ontology/listeningSessionId))
+
+  (relation :kami-daw-ontology/featureSnapshotGenerationProposal
+    (:from :kami-daw-ontology/AudioFeatureSnapshot)
+    (:to :kami-daw-ontology/GenerationProposal)
+    (:foreign-key :kami-daw-ontology/featureSnapshotId))
+
+  (relation :kami-daw-ontology/generationProposalDeckTransitionPlan
+    (:from :kami-daw-ontology/GenerationProposal)
+    (:to :kami-daw-ontology/DeckTransitionPlan)
+    (:foreign-key :kami-daw-ontology/proposalId))
+
+  (action :kami-daw-ontology/start-listening-session
+    (:target :kami-daw-ontology/ListeningSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Starts a local acoustic listening session with rawAudioBytesSent strictly equal to 0."))
+
+  (action :kami-daw-ontology/record-audio-feature-snapshot
+    (:target :kami-daw-ontology/AudioFeatureSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records derived local acoustic features without transmitting raw audio."))
+
+  (action :kami-daw-ontology/propose-generation
+    (:target :kami-daw-ontology/GenerationProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates an artist-free, Green-Cross-safe generation proposal."))
+
+  (action :kami-daw-ontology/plan-deck-transition
+    (:target :kami-daw-ontology/DeckTransitionPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a bounded equal-power 2-deck DJ transition plan."))
+
 )

@@ -96,4 +96,61 @@ describe("cloud-itonami/app-itonami-daw Palantir OSDK & Kotoba OaC", () => {
     const dup = runtime.executeAction(firstAction, "VALIDATE_AND_EXECUTE", payload);
     assert.equal(dup.ok, false);
   });
+
+  it("registers AWAI-5008 AI DJ ontology objects and rejects rawAudioBytesSent > 0", () => {
+    const summary = getSchemaSummary();
+    for (const objName of [
+      "ListeningSession",
+      "AudioFeatureSnapshot",
+      "GenerationProposal",
+      "DeckTransitionPlan",
+    ]) {
+      assert.ok(summary.objectTypes.includes(objName), `Missing ObjectType ${objName}`);
+    }
+    for (const actionName of [
+      "start-listening-session",
+      "record-audio-feature-snapshot",
+      "propose-generation",
+      "plan-deck-transition",
+    ]) {
+      assert.ok(actionName in ACTION_BINDINGS, `Missing action binding ${actionName}`);
+    }
+
+    const runtime = createDomainOsdkRuntime();
+    const rejectedRaw = runtime.executeAction("record-audio-feature-snapshot", "VALIDATE_ONLY", {
+      entityId: "snap-raw-bad",
+      listeningSessionId: "listen-1",
+      rawAudioBytesSent: 512,
+      egressPermitted: false,
+    });
+    assert.equal(rejectedRaw.ok, false);
+    assert.match(rejectedRaw.reason ?? "", /rawAudioBytesSent/);
+
+    const proposalBase: Record<string, unknown> = {
+      entityId: "prop-001",
+      featureSnapshotId: "snap-001",
+      energy: 0.5,
+      stylePrompt: "warm instrumental pad, seamless DJ transition loop",
+      durationSec: 8,
+      seed: 1234,
+      model: "musicgen-small",
+      epistemicStatus: "hypothesis",
+      egressMode: "egress-off",
+      rawAudioBytesSent: 0,
+      egressPermitted: false,
+      executionMode: "VALIDATE_ONLY",
+      governanceStatus: "admitted",
+      createdAt: "2026-12-31T00:00:00.000Z",
+    };
+    proposalBase.validationDigest = computeValidationDigest(proposalBase);
+
+    const dry = runtime.executeAction("propose-generation", "VALIDATE_ONLY", proposalBase);
+    assert.equal(dry.ok, true);
+    const exec = runtime.executeAction("propose-generation", "VALIDATE_AND_EXECUTE", {
+      ...proposalBase,
+      executionMode: "VALIDATE_AND_EXECUTE",
+    });
+    assert.equal(exec.ok, true);
+    assert.equal(runtime.listObjects("GenerationProposal").length, 1);
+  });
 });

@@ -4,6 +4,7 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AudioObjectBed } from './AudioObjectBed.js';
 import type { AssetSource } from './AssetSource.js';
 import type { PluginPackage } from './PluginPackage.js';
+import type { ListeningSession } from './ListeningSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -38,6 +39,7 @@ export namespace WorkspaceSession {
   export interface Links {
     readonly assetSources: AssetSource.ObjectSet;
     readonly audioObjectBeds: AudioObjectBed.ObjectSet;
+    readonly listeningSessions: ListeningSession.ObjectSet;
     readonly pluginPackage: $SingleLinkAccessor<PluginPackage>;
   }
 
@@ -179,6 +181,7 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
     links: {
       assetSources: $ObjectMetadata.Link<AssetSource, true>;
       audioObjectBeds: $ObjectMetadata.Link<AudioObjectBed, true>;
+      listeningSessions: $ObjectMetadata.Link<ListeningSession, true>;
       pluginPackage: $ObjectMetadata.Link<PluginPackage, false>;
     };
     pluralDisplayName: '';

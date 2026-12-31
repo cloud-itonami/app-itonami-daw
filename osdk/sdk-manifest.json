@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-daw-v1",
   "ontologyApiName": "cloudItonamiAppItonamiDaw",
-  "ontologySha256": "a5fbc2b7e5b2676f63b3db18658f5151a75f6f806710d3a89f27a45db0d1aa65",
-  "ontologyMetadataSha256": "0072fbd7d8b36ab6aa3c1fb7d4a0671783e3fe51678810b1f8949b32e1287b8c",
-  "sdkTreeSha256": "24cfffa7025a26d5c071d5fc887ecc958a63aba94b6bb82014e372234b5590ee",
-  "fileCount": 22,
+  "ontologySha256": "20365d4f444a85a4ca0acbce301a813381415cf4bfd5c48d721117060c3625d7",
+  "ontologyMetadataSha256": "4fb06b2780d4c3593dd6710deae54c0312f4e4c313d78fe263836aa63dfbb866",
+  "sdkTreeSha256": "d058f67b1a94c11ee19c4239580fee9977c3fc7d35e0742113bf30e3396c57ff",
+  "fileCount": 30,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,11 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "bc7b8d7e5571b42547fc4ed81c8bc38eb38c3a1f728b85c3e9b1efdb76ad07e8"
+      "sha256": "05bbcd844fb6e3bb092d442cee82e304a2f4c5606fbeeecb312e0ca9d79eb61e"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "753c4df32f0a1ca7e637a02176400f17818bc3cc737e55af92471372c8e322bb"
+      "sha256": "9102aab4fa3f8837d5083ea448d2b1299c1fe43e67f09372c165eb9aba6c3549"
     },
     {
       "path": "sdk/ontology/actions/ingestAssetSource.ts",
@@ -31,12 +31,28 @@
       "sha256": "945c232176b0990f91c46e386eeda9fcff248ed1ea187fb2eb6aa72858006134"
     },
     {
+      "path": "sdk/ontology/actions/planDeckTransition.ts",
+      "sha256": "fd7d44b8fe484e1ee3994931144c284c95a32b99fdc4c26e69252a92cf5ca8a7"
+    },
+    {
+      "path": "sdk/ontology/actions/proposeGeneration.ts",
+      "sha256": "6353da74e62f3a71320f64bbcd0fe30c79337db907a3750b56c339112e803f1c"
+    },
+    {
+      "path": "sdk/ontology/actions/recordAudioFeatureSnapshot.ts",
+      "sha256": "a19c59a2771403262ec265626bcd0d251c4b2a04d0e71f4652f7d6be1c8d4cf4"
+    },
+    {
       "path": "sdk/ontology/actions/revokePublisherTrust.ts",
       "sha256": "9a1b08696225d5fc0af7869e5347bccc69c746e0ce5410b528ed3ffdd5ec260f"
     },
     {
       "path": "sdk/ontology/actions/rotateSigningKey.ts",
       "sha256": "8d989d983f2c4df1e718884254c9d1b7daf5c6f9e1f5d7ada679fb221099b49f"
+    },
+    {
+      "path": "sdk/ontology/actions/startListeningSession.ts",
+      "sha256": "430fb8704ef98d0c6577a9a7ac305b03d322294e45d7dd368b8be70c1b40581f"
     },
     {
       "path": "sdk/ontology/actions/validateBedCoordinates.ts",
@@ -56,19 +72,35 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "f72eb271a98eef5e8dbc9e268a5b3e4b49660761117bd9667178cabcfddc83a8"
+      "sha256": "679eea61401b890a23b50b1edea4b68568101f78e927948af4a049073fc4a4f9"
     },
     {
       "path": "sdk/ontology/objects/AssetSource.ts",
       "sha256": "bc59b3a56f4dafc39f9f7678aabc60e443c79ada9209a35441baea7e175b1621"
     },
     {
+      "path": "sdk/ontology/objects/AudioFeatureSnapshot.ts",
+      "sha256": "487d2536e987b097944f39f02b11dfeec0c4127be987a8dfe28a05b9ba7360b5"
+    },
+    {
       "path": "sdk/ontology/objects/AudioObjectBed.ts",
       "sha256": "384df4696ed5f5303d5fb2c4beb45339ea1a587e91c1b86ff1b9f9da02ab2b6b"
     },
     {
+      "path": "sdk/ontology/objects/DeckTransitionPlan.ts",
+      "sha256": "a026583c6f043f61f55c8fa47c7d439b6d281c53589872fa5d4d183f660be50e"
+    },
+    {
+      "path": "sdk/ontology/objects/GenerationProposal.ts",
+      "sha256": "899a61614b018c992bda9974d461093b1579b5b68c3ef3abcd071aac251f7ee4"
+    },
+    {
       "path": "sdk/ontology/objects/KeyRotationRecord.ts",
       "sha256": "0ddf9f324134141f1da24dc91ffaa22839608714443ba5d33f00f4d3daea2e64"
+    },
+    {
+      "path": "sdk/ontology/objects/ListeningSession.ts",
+      "sha256": "0419a9163107dc877e5bde541678275f74c9c047670f090888809dc8aab955c9"
     },
     {
       "path": "sdk/ontology/objects/PluginPackage.ts",
@@ -88,7 +120,7 @@
     },
     {
       "path": "sdk/ontology/objects/WorkspaceSession.ts",
-      "sha256": "8721fc5643961e7b0e5d30cf3e8529876e5be5b49349fc9f51b520b0b10de789"
+      "sha256": "f110dc4f972223892c8c80093306fe5bf092718aaedee661288b448e4474cc1e"
     },
     {
       "path": "sdk/ontology/queries.ts",

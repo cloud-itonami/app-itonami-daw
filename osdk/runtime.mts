@@ -73,6 +73,9 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   if (params.egressPermitted === true) {
     throw new Error(`Green-Cross violation (${GREEN_CROSS_ADR}): egressPermitted=true rejected fail-closed`);
   }
+  if ("rawAudioBytesSent" in params && params.rawAudioBytesSent !== undefined && params.rawAudioBytesSent !== 0) {
+    throw new Error(`Green-Cross violation (${GREEN_CROSS_ADR}): rawAudioBytesSent must be strictly 0`);
+  }
   for (const [k, v] of Object.entries(params)) {
     if (FORBIDDEN_CREDENTIAL_KEYS.has(k.toLowerCase())) {
       throw new Error(`Credential Cards violation (${CREDENTIAL_CARDS_ADR}): forbidden key "${k}"`);

@@ -582,6 +582,878 @@
       "rid": "ri.action.open-workspace-session",
       "status": "ACTIVE"
     },
+    "plan-deck-transition": {
+      "apiName": "plan-deck-transition",
+      "description": "Creates a bounded equal-power 2-deck DJ transition plan for a generation proposal.",
+      "displayName": "Plan Deck Transition",
+      "operations": [
+        {
+          "objectTypeApiName": "DeckTransitionPlan",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "crossfadeCurve": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CrossfadeCurve",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "equal-power",
+                    "value": "equal-power"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "crossfadeSec": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CrossfadeSec",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "epistemicStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EpistemicStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "hypothesis",
+                    "value": "hypothesis"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "filterCutoffHz": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FilterCutoffHz",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "loopBars": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "LoopBars",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "playbackRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "PlaybackRate",
+          "required": true,
+          "typeClasses": []
+        },
+        "proposalId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProposalId",
+          "required": true,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.plan-deck-transition",
+      "status": "ACTIVE"
+    },
+    "propose-generation": {
+      "apiName": "propose-generation",
+      "description": "Creates a deterministic, artist-free generation proposal bound to a local feature snapshot.",
+      "displayName": "Propose Generation",
+      "operations": [
+        {
+          "objectTypeApiName": "GenerationProposal",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "bpm": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Bpm",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "durationSec": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DurationSec",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EgressMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "egress-off",
+                    "value": "egress-off"
+                  },
+                  {
+                    "displayName": "loopback-bridge",
+                    "value": "loopback-bridge"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "energy": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Energy",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "epistemicStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EpistemicStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "hypothesis",
+                    "value": "hypothesis"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "featureSnapshotId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FeatureSnapshotId",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "model": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Model",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "musicgen-small",
+                    "value": "musicgen-small"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "musicalKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MusicalKey",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seed": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Seed",
+          "required": true,
+          "typeClasses": []
+        },
+        "stylePrompt": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StylePrompt",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.propose-generation",
+      "status": "ACTIVE"
+    },
+    "record-audio-feature-snapshot": {
+      "apiName": "record-audio-feature-snapshot",
+      "description": "Records derived local acoustic features without storing or sending raw audio bytes.",
+      "displayName": "Record Audio Feature Snapshot",
+      "operations": [
+        {
+          "objectTypeApiName": "AudioFeatureSnapshot",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "bandHighRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BandHighRatio",
+          "required": false,
+          "typeClasses": []
+        },
+        "bandLowRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BandLowRatio",
+          "required": false,
+          "typeClasses": []
+        },
+        "bandMidRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BandMidRatio",
+          "required": false,
+          "typeClasses": []
+        },
+        "bpmConfidence": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BpmConfidence",
+          "required": false,
+          "typeClasses": []
+        },
+        "bpmStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BpmStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "hypothesis",
+                    "value": "hypothesis"
+                  },
+                  {
+                    "displayName": "unmeasured",
+                    "value": "unmeasured"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "estimatedBpm": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EstimatedBpm",
+          "required": false,
+          "typeClasses": []
+        },
+        "estimatedKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EstimatedKey",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "keyConfidence": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "KeyConfidence",
+          "required": false,
+          "typeClasses": []
+        },
+        "keyStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KeyStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "hypothesis",
+                    "value": "hypothesis"
+                  },
+                  {
+                    "displayName": "unmeasured",
+                    "value": "unmeasured"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "listeningSessionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ListeningSessionId",
+          "required": true,
+          "typeClasses": []
+        },
+        "observedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ObservedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "onsetDensity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "OnsetDensity",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rmsDbfs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "RmsDbfs",
+          "required": true,
+          "typeClasses": []
+        },
+        "rmsLinear": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "RmsLinear",
+          "required": true,
+          "typeClasses": []
+        },
+        "spectralCentroidHz": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SpectralCentroidHz",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.record-audio-feature-snapshot",
+      "status": "ACTIVE"
+    },
     "revoke-publisher-trust": {
       "apiName": "revoke-publisher-trust",
       "description": "Marks a publisher trust record as revoked, disables associated plugins, and records the revocation timestamp.",
@@ -977,6 +1849,231 @@
         }
       },
       "rid": "ri.action.rotate-signing-key",
+      "status": "ACTIVE"
+    },
+    "start-listening-session": {
+      "apiName": "start-listening-session",
+      "description": "Registers a local acoustic listening session with rawAudioBytesSent strictly equal to 0.",
+      "displayName": "Start Listening Session",
+      "operations": [
+        {
+          "objectTypeApiName": "ListeningSession",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "microphone",
+                    "value": "microphone"
+                  },
+                  {
+                    "displayName": "room-loop",
+                    "value": "room-loop"
+                  },
+                  {
+                    "displayName": "imported-track",
+                    "value": "imported-track"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "stoppedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StoppedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workspaceSessionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkspaceSessionId",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.start-listening-session",
       "status": "ACTIVE"
     },
     "validate-bed-coordinates": {
@@ -1506,6 +2603,368 @@
       },
       "sharedPropertyTypeMapping": {}
     },
+    "AudioFeatureSnapshot": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "listeningSession",
+          "cardinality": "ONE",
+          "displayName": "listeningSession",
+          "foreignKeyPropertyApiName": "listeningSessionId",
+          "linkTypeRid": "ri.ListeningSession.listening-session-feature-snapshot.AudioFeatureSnapshot",
+          "objectTypeApiName": "ListeningSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "generationProposals",
+          "cardinality": "MANY",
+          "displayName": "generationProposals",
+          "linkTypeRid": "ri.AudioFeatureSnapshot.feature-snapshot-generation-proposal.GenerationProposal",
+          "objectTypeApiName": "GenerationProposal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "AudioFeatureSnapshot",
+        "datasources": [],
+        "description": "Derived local acoustic features extracted from a listening session without storing or transmitting raw audio.",
+        "displayName": "Audio Feature Snapshot",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "bandHighRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BandHighRatio",
+            "rid": "ri.AudioFeatureSnapshot.bandHighRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bandLowRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BandLowRatio",
+            "rid": "ri.AudioFeatureSnapshot.bandLowRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bandMidRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BandMidRatio",
+            "rid": "ri.AudioFeatureSnapshot.bandMidRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bpmConfidence": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BpmConfidence",
+            "rid": "ri.AudioFeatureSnapshot.bpmConfidence",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bpmStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BpmStatus",
+            "rid": "ri.AudioFeatureSnapshot.bpmStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AudioFeatureSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.AudioFeatureSnapshot.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.AudioFeatureSnapshot.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AudioFeatureSnapshot.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "estimatedBpm": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EstimatedBpm",
+            "rid": "ri.AudioFeatureSnapshot.estimatedBpm",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "estimatedKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EstimatedKey",
+            "rid": "ri.AudioFeatureSnapshot.estimatedKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.AudioFeatureSnapshot.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.AudioFeatureSnapshot.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "keyConfidence": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "KeyConfidence",
+            "rid": "ri.AudioFeatureSnapshot.keyConfidence",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "keyStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KeyStatus",
+            "rid": "ri.AudioFeatureSnapshot.keyStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "listeningSessionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ListeningSessionId",
+            "rid": "ri.AudioFeatureSnapshot.listeningSessionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ObservedAt",
+            "rid": "ri.AudioFeatureSnapshot.observedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "onsetDensity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "OnsetDensity",
+            "rid": "ri.AudioFeatureSnapshot.onsetDensity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AudioFeatureSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.AudioFeatureSnapshot.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AudioFeatureSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rmsDbfs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RmsDbfs",
+            "rid": "ri.AudioFeatureSnapshot.rmsDbfs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rmsLinear": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RmsLinear",
+            "rid": "ri.AudioFeatureSnapshot.rmsLinear",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "spectralCentroidHz": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SpectralCentroidHz",
+            "rid": "ri.AudioFeatureSnapshot.spectralCentroidHz",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.AudioFeatureSnapshot.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.AudioFeatureSnapshot.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.AudioFeatureSnapshot",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "AudioObjectBed": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -1740,6 +3199,566 @@
       },
       "sharedPropertyTypeMapping": {}
     },
+    "DeckTransitionPlan": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "generationProposal",
+          "cardinality": "ONE",
+          "displayName": "generationProposal",
+          "foreignKeyPropertyApiName": "proposalId",
+          "linkTypeRid": "ri.GenerationProposal.generation-proposal-deck-transition-plan.DeckTransitionPlan",
+          "objectTypeApiName": "GenerationProposal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "DeckTransitionPlan",
+        "datasources": [],
+        "description": "A bounded 2-deck DJ transition plan controlling playbackRate sync, equal-power crossfade, filter cutoff, and loop bars.",
+        "displayName": "Deck Transition Plan",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeckTransitionPlan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.DeckTransitionPlan.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "crossfadeCurve": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CrossfadeCurve",
+            "rid": "ri.DeckTransitionPlan.crossfadeCurve",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "crossfadeSec": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CrossfadeSec",
+            "rid": "ri.DeckTransitionPlan.crossfadeSec",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.DeckTransitionPlan.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.DeckTransitionPlan.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "epistemicStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EpistemicStatus",
+            "rid": "ri.DeckTransitionPlan.epistemicStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.DeckTransitionPlan.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filterCutoffHz": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FilterCutoffHz",
+            "rid": "ri.DeckTransitionPlan.filterCutoffHz",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.DeckTransitionPlan.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "loopBars": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "LoopBars",
+            "rid": "ri.DeckTransitionPlan.loopBars",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeckTransitionPlan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "playbackRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "PlaybackRate",
+            "rid": "ri.DeckTransitionPlan.playbackRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "proposalId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProposalId",
+            "rid": "ri.DeckTransitionPlan.proposalId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.DeckTransitionPlan.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeckTransitionPlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.DeckTransitionPlan.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.DeckTransitionPlan.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.DeckTransitionPlan",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "GenerationProposal": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "featureSnapshot",
+          "cardinality": "ONE",
+          "displayName": "featureSnapshot",
+          "foreignKeyPropertyApiName": "featureSnapshotId",
+          "linkTypeRid": "ri.AudioFeatureSnapshot.feature-snapshot-generation-proposal.GenerationProposal",
+          "objectTypeApiName": "AudioFeatureSnapshot",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "deckTransitionPlans",
+          "cardinality": "MANY",
+          "displayName": "deckTransitionPlans",
+          "linkTypeRid": "ri.GenerationProposal.generation-proposal-deck-transition-plan.DeckTransitionPlan",
+          "objectTypeApiName": "DeckTransitionPlan",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "GenerationProposal",
+        "datasources": [],
+        "description": "A Green-Cross-safe, artist-free music generation proposal derived from local acoustic features.",
+        "displayName": "Generation Proposal",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "bpm": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Bpm",
+            "rid": "ri.GenerationProposal.bpm",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GenerationProposal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.GenerationProposal.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "durationSec": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DurationSec",
+            "rid": "ri.GenerationProposal.durationSec",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EgressMode",
+            "rid": "ri.GenerationProposal.egressMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.GenerationProposal.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "energy": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Energy",
+            "rid": "ri.GenerationProposal.energy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.GenerationProposal.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "epistemicStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EpistemicStatus",
+            "rid": "ri.GenerationProposal.epistemicStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.GenerationProposal.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "featureSnapshotId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FeatureSnapshotId",
+            "rid": "ri.GenerationProposal.featureSnapshotId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.GenerationProposal.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "model": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Model",
+            "rid": "ri.GenerationProposal.model",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "musicalKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MusicalKey",
+            "rid": "ri.GenerationProposal.musicalKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GenerationProposal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.GenerationProposal.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GenerationProposal.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Seed",
+            "rid": "ri.GenerationProposal.seed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stylePrompt": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StylePrompt",
+            "rid": "ri.GenerationProposal.stylePrompt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.GenerationProposal.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.GenerationProposal.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.GenerationProposal",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "KeyRotationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -1957,6 +3976,248 @@
           }
         },
         "rid": "ri.KeyRotationRecord",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ListeningSession": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "workspaceSession",
+          "cardinality": "ONE",
+          "displayName": "workspaceSession",
+          "foreignKeyPropertyApiName": "workspaceSessionId",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-listening-session.ListeningSession",
+          "objectTypeApiName": "WorkspaceSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "featureSnapshots",
+          "cardinality": "MANY",
+          "displayName": "featureSnapshots",
+          "linkTypeRid": "ri.ListeningSession.listening-session-feature-snapshot.AudioFeatureSnapshot",
+          "objectTypeApiName": "AudioFeatureSnapshot",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ListeningSession",
+        "datasources": [],
+        "description": "A local acoustic listening session (microphone, room loop, or imported track) with rawAudioBytesSent strictly equal to 0.",
+        "displayName": "Listening Session",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ListeningSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ListeningSession.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ListeningSession.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ListeningSession.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ListeningSession.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ListeningSession.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.ListeningSession.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ListeningSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.ListeningSession.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ListeningSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceMode",
+            "rid": "ri.ListeningSession.sourceMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.ListeningSession.startedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stoppedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StoppedAt",
+            "rid": "ri.ListeningSession.stoppedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ListeningSession.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ListeningSession.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "workspaceSessionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceSessionId",
+            "rid": "ri.ListeningSession.workspaceSessionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ListeningSession",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -2485,6 +4746,14 @@
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.PluginPackage.plugin-package-workspace-session.WorkspaceSession",
           "objectTypeApiName": "PluginPackage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "listeningSessions",
+          "cardinality": "MANY",
+          "displayName": "listeningSessions",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-listening-session.ListeningSession",
+          "objectTypeApiName": "ListeningSession",
           "status": "ACTIVE"
         }
       ],
