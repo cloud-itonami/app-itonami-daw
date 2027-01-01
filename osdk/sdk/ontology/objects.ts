@@ -1,3 +1,4 @@
+export { ArrangementScene } from './objects/ArrangementScene.js';
 export { AssetSource } from './objects/AssetSource.js';
 export { AudioFeatureSnapshot } from './objects/AudioFeatureSnapshot.js';
 export { AudioObjectBed } from './objects/AudioObjectBed.js';
@@ -9,5 +10,8 @@ export { ListeningSession } from './objects/ListeningSession.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
 export { PluginPackage } from './objects/PluginPackage.js';
 export { PublisherTrustRecord } from './objects/PublisherTrustRecord.js';
+export { SongArrangement } from './objects/SongArrangement.js';
+export { StemMixState } from './objects/StemMixState.js';
+export { StepPatternOverride } from './objects/StepPatternOverride.js';
 export { StructuralStylePreset } from './objects/StructuralStylePreset.js';
 export { WorkspaceSession } from './objects/WorkspaceSession.js';

@@ -24,6 +24,10 @@ const ONTOLOGY_PATH = `/api/v2/ontologies/${$ontologyRid}`;
 
 export const TRACKED_OBJECT_TYPES = [
   "StructuralStylePreset",
+  "SongArrangement",
+  "ArrangementScene",
+  "StemMixState",
+  "StepPatternOverride",
   "ListeningSession",
   "AudioFeatureSnapshot",
   "GenerationProposal",
@@ -34,6 +38,10 @@ export type TrackedObjectType = (typeof TRACKED_OBJECT_TYPES)[number];
 
 export const ACTION_BINDINGS = {
   "register-style-preset": { objectType: "StructuralStylePreset" as const, primaryKey: "entityId" },
+  "create-song-arrangement": { objectType: "SongArrangement" as const, primaryKey: "entityId" },
+  "save-arrangement-scene": { objectType: "ArrangementScene" as const, primaryKey: "entityId" },
+  "update-stem-mix-state": { objectType: "StemMixState" as const, primaryKey: "entityId" },
+  "save-step-pattern-override": { objectType: "StepPatternOverride" as const, primaryKey: "entityId" },
   "start-listening-session": { objectType: "ListeningSession" as const, primaryKey: "entityId" },
   "record-audio-feature-snapshot": { objectType: "AudioFeatureSnapshot" as const, primaryKey: "entityId" },
   "propose-generation": { objectType: "GenerationProposal" as const, primaryKey: "entityId" },
@@ -44,6 +52,10 @@ export type DjActionApiName = keyof typeof ACTION_BINDINGS;
 
 const CAMEL_TO_KEBAB = new Map<string, DjActionApiName>([
   ["registerStylePreset", "register-style-preset"],
+  ["createSongArrangement", "create-song-arrangement"],
+  ["saveArrangementScene", "save-arrangement-scene"],
+  ["updateStemMixState", "update-stem-mix-state"],
+  ["saveStepPatternOverride", "save-step-pattern-override"],
   ["startListeningSession", "start-listening-session"],
   ["recordAudioFeatureSnapshot", "record-audio-feature-snapshot"],
   ["proposeGeneration", "propose-generation"],
@@ -258,6 +270,10 @@ export function createLocalOsdkRuntime(): LocalOsdkRuntime {
     version,
     recordsByType: {
       StructuralStylePreset: Array.from(stores.get("StructuralStylePreset")!.values()).reverse(),
+      SongArrangement: Array.from(stores.get("SongArrangement")!.values()).reverse(),
+      ArrangementScene: Array.from(stores.get("ArrangementScene")!.values()).reverse(),
+      StemMixState: Array.from(stores.get("StemMixState")!.values()).reverse(),
+      StepPatternOverride: Array.from(stores.get("StepPatternOverride")!.values()).reverse(),
       ListeningSession: Array.from(stores.get("ListeningSession")!.values()).reverse(),
       AudioFeatureSnapshot: Array.from(stores.get("AudioFeatureSnapshot")!.values()).reverse(),
       GenerationProposal: Array.from(stores.get("GenerationProposal")!.values()).reverse(),

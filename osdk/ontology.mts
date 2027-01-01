@@ -993,3 +993,317 @@ export const actionPlanDeckTransition = defineCreateObjectAction({
     createdAt: reqTs(),
   },
 });
+
+// --- AWAI-5129: Full-Song Arranger, 5-Stem Live Mixer & Step Sequencer Ontology ---
+
+export const objSongArrangement = defineObject({
+  apiName: "SongArrangement",
+  displayName: "Song Arrangement",
+  pluralDisplayName: "Song Arrangements",
+  description: "A multi-section procedural song arrangement binding scenes, tempo, key, swing, and 5-stem mix state (AWAI-5129 / JUN-1837).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workspaceSessionId: str(),
+    arrangementName: str(),
+    templateId: str(),
+    bpm: dbl(),
+    musicalKey: str(),
+    swingPercent: dbl(),
+    totalBars: int(),
+    sceneCount: int(),
+    seed: int(),
+    rightsStatus: str(),
+    usesCopyrightedSamplesOrMelodies: bool(),
+    officialEndorsement: bool(),
+    rawAudioBytesSent: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objArrangementScene = defineObject({
+  apiName: "ArrangementScene",
+  displayName: "Arrangement Scene",
+  pluralDisplayName: "Arrangement Scenes",
+  description: "An ordered scene block within a SongArrangement supporting per-section preset blending (AWAI-5129).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    arrangementId: str(),
+    sceneOrder: int(),
+    section: str(),
+    bars: int(),
+    presetId: str(),
+    energy: dbl(),
+    rightsStatus: str(),
+    usesCopyrightedSamplesOrMelodies: bool(),
+    officialEndorsement: bool(),
+    rawAudioBytesSent: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStemMixState = defineObject({
+  apiName: "StemMixState",
+  displayName: "Stem Mix State",
+  pluralDisplayName: "Stem Mix States",
+  description: "Real-time 5-stem mixer state (kick, perc, bass, chords, lead) with gain, mute, and solo flags (AWAI-5129).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    arrangementId: str(),
+    stemId: str(),
+    gain: dbl(),
+    muted: bool(),
+    solo: bool(),
+    rawAudioBytesSent: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStepPatternOverride = defineObject({
+  apiName: "StepPatternOverride",
+  displayName: "Step Pattern Override",
+  pluralDisplayName: "Step Pattern Overrides",
+  description: "Interactive 12-step (3/4) or 16-step (4/4) drum sequencer pattern override bound to a SongArrangement (AWAI-5129).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    arrangementId: str(),
+    stepsPerBar: int(),
+    patternJson: str(),
+    activeStepCount: int(),
+    rawAudioBytesSent: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkWorkspaceSessionSongArrangement = defineLink({
+  apiName: "workspaceSessionSongArrangement",
+  one: {
+    object: objWorkspaceSession,
+    metadata: {
+      apiName: "songArrangements",
+      displayName: "songArrangements",
+      pluralDisplayName: "songArrangements",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSongArrangement,
+    metadata: {
+      apiName: "workspaceSession",
+      displayName: "workspaceSession",
+      pluralDisplayName: "workspaceSession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "workspaceSessionId",
+});
+
+export const linkSongArrangementScene = defineLink({
+  apiName: "songArrangementScene",
+  one: {
+    object: objSongArrangement,
+    metadata: {
+      apiName: "scenes",
+      displayName: "scenes",
+      pluralDisplayName: "scenes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objArrangementScene,
+    metadata: {
+      apiName: "songArrangement",
+      displayName: "songArrangement",
+      pluralDisplayName: "songArrangement",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "arrangementId",
+});
+
+export const linkSongArrangementStemMixState = defineLink({
+  apiName: "songArrangementStemMixState",
+  one: {
+    object: objSongArrangement,
+    metadata: {
+      apiName: "stemMixStates",
+      displayName: "stemMixStates",
+      pluralDisplayName: "stemMixStates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStemMixState,
+    metadata: {
+      apiName: "songArrangement",
+      displayName: "songArrangement",
+      pluralDisplayName: "songArrangement",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "arrangementId",
+});
+
+export const linkSongArrangementStepPatternOverride = defineLink({
+  apiName: "songArrangementStepPatternOverride",
+  one: {
+    object: objSongArrangement,
+    metadata: {
+      apiName: "stepPatternOverrides",
+      displayName: "stepPatternOverrides",
+      pluralDisplayName: "stepPatternOverrides",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStepPatternOverride,
+    metadata: {
+      apiName: "songArrangement",
+      displayName: "songArrangement",
+      pluralDisplayName: "songArrangement",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "arrangementId",
+});
+
+export const actionCreateSongArrangement = defineCreateObjectAction({
+  objectType: objSongArrangement,
+  apiName: "create-song-arrangement",
+  displayName: "Create Song Arrangement",
+  description: "Creates a multi-section procedural SongArrangement enforcing JUN-1837 and zero raw audio egress.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    workspaceSessionId: reqStr(),
+    arrangementName: reqStr(),
+    templateId: optStr(),
+    bpm: reqDbl(),
+    musicalKey: reqStr(),
+    swingPercent: reqDbl(),
+    totalBars: reqInt(),
+    sceneCount: reqInt(),
+    seed: reqInt(),
+    rightsStatus: reqChoice(["original-structural-preset"]),
+    usesCopyrightedSamplesOrMelodies: reqBool(),
+    officialEndorsement: reqBool(),
+    rawAudioBytesSent: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSaveArrangementScene = defineCreateObjectAction({
+  objectType: objArrangementScene,
+  apiName: "save-arrangement-scene",
+  displayName: "Save Arrangement Scene",
+  description: "Records a scene block belonging to a SongArrangement with section type, bar length, and preset ID.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    arrangementId: reqStr(),
+    sceneOrder: reqInt(),
+    section: reqChoice(["intro", "groove", "break", "build", "drop", "outro"]),
+    bars: reqInt(),
+    presetId: reqStr(),
+    energy: reqDbl(),
+    rightsStatus: reqChoice(["original-structural-preset"]),
+    usesCopyrightedSamplesOrMelodies: reqBool(),
+    officialEndorsement: reqBool(),
+    rawAudioBytesSent: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateStemMixState = defineCreateObjectAction({
+  objectType: objStemMixState,
+  apiName: "update-stem-mix-state",
+  displayName: "Update Stem Mix State",
+  description: "Records a 5-stem live mixer snapshot (kick, perc, bass, chords, lead) with mute/solo/gain.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    arrangementId: reqStr(),
+    stemId: reqChoice(["kick", "perc", "bass", "chords", "lead"]),
+    gain: reqDbl(),
+    muted: reqBool(),
+    solo: reqBool(),
+    rawAudioBytesSent: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSaveStepPatternOverride = defineCreateObjectAction({
+  objectType: objStepPatternOverride,
+  apiName: "save-step-pattern-override",
+  displayName: "Save Step Pattern Override",
+  description: "Records a 12-step or 16-step drum sequencer override pattern for a SongArrangement.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    arrangementId: reqStr(),
+    stepsPerBar: reqInt(),
+    patternJson: reqStr(),
+    activeStepCount: reqInt(),
+    rawAudioBytesSent: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});

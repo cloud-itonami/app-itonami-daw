@@ -121,8 +121,17 @@ function main(): void {
       }
     }
 
-    // 3. Assert required output layout
-    for (const required of ["index.html", "404.html", ".nojekyll", "daw/index.html", "daw/js/main.js"]) {
+    // 3. Assert required output layout (including PWA manifest & icons)
+    for (const required of [
+      "index.html",
+      "404.html",
+      ".nojekyll",
+      "manifest.webmanifest",
+      "icons/icon-192.svg",
+      "icons/icon-512.svg",
+      "daw/index.html",
+      "daw/js/main.js",
+    ]) {
       if (!existsSync(join(stageDir, required))) {
         throw new Error(`Staged Pages artifact missing required file: ${required}`);
       }
@@ -138,9 +147,9 @@ function main(): void {
     const treeSha = runGit(["--git-dir", gitDir, "--work-tree", stageDir, "write-tree"], { cwd: stageDir, env: gitEnv });
 
     const commitMsg = [
-      `pages: publish KAMI DJ Console ${sourceCommit.slice(0, 12)} (AWAI-5114)`,
+      `pages: publish KAMI DJ v2 ${sourceCommit.slice(0, 12)} (AWAI-5129)`,
       "",
-      "Root / serves KAMI DJ Console (ui-dj/dist with relative ./assets/ paths).",
+      "Root / serves KAMI DJ v2 (ui-dj/dist with relative ./assets/ paths + PWA manifest/icons).",
       "Legacy CLJS DAW preserved under /daw/.",
       `Rollback anchor: ${rollbackSha ?? "(none)"}.`,
     ].join("\n");

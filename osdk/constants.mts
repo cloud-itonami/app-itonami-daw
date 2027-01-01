@@ -49,7 +49,11 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "AudioFeatureSnapshot": "entityId",
   "GenerationProposal": "entityId",
   "DeckTransitionPlan": "entityId",
-  "StructuralStylePreset": "entityId"
+  "StructuralStylePreset": "entityId",
+  "SongArrangement": "entityId",
+  "ArrangementScene": "entityId",
+  "StemMixState": "entityId",
+  "StepPatternOverride": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "install-plugin-package": {
@@ -94,6 +98,22 @@ export const ACTION_BINDINGS = {
   },
   "register-style-preset": {
     "objectType": "StructuralStylePreset",
+    "primaryKey": "entityId"
+  },
+  "create-song-arrangement": {
+    "objectType": "SongArrangement",
+    "primaryKey": "entityId"
+  },
+  "save-arrangement-scene": {
+    "objectType": "ArrangementScene",
+    "primaryKey": "entityId"
+  },
+  "update-stem-mix-state": {
+    "objectType": "StemMixState",
+    "primaryKey": "entityId"
+  },
+  "save-step-pattern-override": {
+    "objectType": "StepPatternOverride",
     "primaryKey": "entityId"
   }
 } as const;
