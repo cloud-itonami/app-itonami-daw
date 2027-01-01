@@ -1,4 +1,4 @@
-import{c as N}from"./expression-Bl_GL2tO.js";import{o as f,p as v,q as m,m as k,A as M,s as V,u as L,k as S,G as z,v as y,w as R,C as $,x as _}from"./index-oUmeRuti.js";import{y as fe}from"./index-oUmeRuti.js";const B=`fn arithmetic_add(x: {TYPE}, y: {TYPE}) -> {TYPE} {
+import{c as N}from"./expression-Bl_GL2tO.js";import{o as f,p as v,q as m,m as k,A as M,s as V,u as L,k as S,G as z,v as y,w as R,C as $,x as _}from"./index-Dz3dM-CE.js";import{y as fe}from"./index-Dz3dM-CE.js";const B=`fn arithmetic_add(x: {TYPE}, y: {TYPE}) -> {TYPE} {
   return x + y;
 }
 
