@@ -239,4 +239,84 @@
     (:authority :none-data-only)
     (:meaning "Registers an original, non-infringing procedural musical-structure preset (AWAI-5114 / JUN-1837)."))
 
+  (class :kami-daw-ontology/SongArrangement
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/workspaceSessionId :kami-daw-ontology/arrangementName :kami-daw-ontology/bpm :kami-daw-ontology/musicalKey :kami-daw-ontology/totalBars :kami-daw-ontology/rightsStatus :kami-daw-ontology/usesCopyrightedSamplesOrMelodies :kami-daw-ontology/officialEndorsement :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "Original structural arrangement only (JUN-1837); rawAudioBytesSent strictly 0.")
+    (:meaning "A multi-section procedural song arrangement binding scenes, tempo, key, swing, and 5-stem mix state (AWAI-5129)."))
+
+  (class :kami-daw-ontology/ArrangementScene
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/arrangementId :kami-daw-ontology/sceneOrder :kami-daw-ontology/section :kami-daw-ontology/bars :kami-daw-ontology/presetId :kami-daw-ontology/rightsStatus :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "Per-section preset blending preserves JUN-1837 rights guards; rawAudioBytesSent strictly 0.")
+    (:meaning "An ordered scene block within a SongArrangement (AWAI-5129)."))
+
+  (class :kami-daw-ontology/StemMixState
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/arrangementId :kami-daw-ontology/stemId :kami-daw-ontology/gain :kami-daw-ontology/muted :kami-daw-ontology/solo :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "stemId is one of kick, perc, bass, chords, lead; rawAudioBytesSent strictly 0.")
+    (:meaning "Real-time 5-stem live mixer state snapshot (AWAI-5129)."))
+
+  (class :kami-daw-ontology/StepPatternOverride
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/arrangementId :kami-daw-ontology/stepsPerBar :kami-daw-ontology/patternJson :kami-daw-ontology/rawAudioBytesSent])
+    (:invariant "stepsPerBar is 12 (3/4) or 16 (4/4); rawAudioBytesSent strictly 0.")
+    (:meaning "Interactive drum step sequencer override pattern (AWAI-5129)."))
+
+  (relation :kami-daw-ontology/workspaceSessionSongArrangement
+    (:from :kami-daw-ontology/WorkspaceSession)
+    (:to :kami-daw-ontology/SongArrangement)
+    (:foreign-key :kami-daw-ontology/workspaceSessionId))
+
+  (relation :kami-daw-ontology/songArrangementScene
+    (:from :kami-daw-ontology/SongArrangement)
+    (:to :kami-daw-ontology/ArrangementScene)
+    (:foreign-key :kami-daw-ontology/arrangementId))
+
+  (relation :kami-daw-ontology/songArrangementStemMixState
+    (:from :kami-daw-ontology/SongArrangement)
+    (:to :kami-daw-ontology/StemMixState)
+    (:foreign-key :kami-daw-ontology/arrangementId))
+
+  (relation :kami-daw-ontology/songArrangementStepPatternOverride
+    (:from :kami-daw-ontology/SongArrangement)
+    (:to :kami-daw-ontology/StepPatternOverride)
+    (:foreign-key :kami-daw-ontology/arrangementId))
+
+  (action :kami-daw-ontology/create-song-arrangement
+    (:target :kami-daw-ontology/SongArrangement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a multi-section SongArrangement under JUN-1837 and zero raw audio egress (AWAI-5129)."))
+
+  (action :kami-daw-ontology/save-arrangement-scene
+    (:target :kami-daw-ontology/ArrangementScene)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Saves an ordered scene block inside a SongArrangement (AWAI-5129)."))
+
+  (action :kami-daw-ontology/update-stem-mix-state
+    (:target :kami-daw-ontology/StemMixState)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a 5-stem live mixer snapshot (AWAI-5129)."))
+
+  (action :kami-daw-ontology/save-step-pattern-override
+    (:target :kami-daw-ontology/StepPatternOverride)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an interactive 12/16-step drum sequencer pattern override (AWAI-5129)."))
+
 )

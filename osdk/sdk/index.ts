@@ -1,4 +1,5 @@
 export {
+  createSongArrangement,
   ingestAssetSource,
   installPluginPackage,
   openWorkspaceSession,
@@ -8,7 +9,10 @@ export {
   registerStylePreset,
   revokePublisherTrust,
   rotateSigningKey,
+  saveArrangementScene,
+  saveStepPatternOverride,
   startListeningSession,
+  updateStemMixState,
   validateBedCoordinates,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -17,6 +21,7 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  ArrangementScene,
   AssetSource,
   AudioFeatureSnapshot,
   AudioObjectBed,
@@ -28,6 +33,9 @@ export {
   SekaiShushuDomain,
   PluginPackage,
   PublisherTrustRecord,
+  SongArrangement,
+  StemMixState,
+  StepPatternOverride,
   StructuralStylePreset,
   WorkspaceSession,
 } from './ontology/objects.js';

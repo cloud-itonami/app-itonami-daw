@@ -1,5 +1,285 @@
 {
   "actionTypes": {
+    "create-song-arrangement": {
+      "apiName": "create-song-arrangement",
+      "description": "Creates a multi-section procedural SongArrangement enforcing JUN-1837 and zero raw audio egress.",
+      "displayName": "Create Song Arrangement",
+      "operations": [
+        {
+          "objectTypeApiName": "SongArrangement",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "arrangementName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArrangementName",
+          "required": true,
+          "typeClasses": []
+        },
+        "bpm": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Bpm",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "musicalKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MusicalKey",
+          "required": true,
+          "typeClasses": []
+        },
+        "officialEndorsement": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "OfficialEndorsement",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rightsStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RightsStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "original-structural-preset",
+                    "value": "original-structural-preset"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sceneCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SceneCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "seed": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Seed",
+          "required": true,
+          "typeClasses": []
+        },
+        "swingPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SwingPercent",
+          "required": true,
+          "typeClasses": []
+        },
+        "templateId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TemplateId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalBars": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalBars",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "usesCopyrightedSamplesOrMelodies": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "UsesCopyrightedSamplesOrMelodies",
+          "required": true,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workspaceSessionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkspaceSessionId",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.create-song-arrangement",
+      "status": "ACTIVE"
+    },
     "ingest-asset-source": {
       "apiName": "ingest-asset-source",
       "description": "Ingests an external or local audio asset source into the DAW workspace for processing.",
@@ -2265,6 +2545,487 @@
       "rid": "ri.action.rotate-signing-key",
       "status": "ACTIVE"
     },
+    "save-arrangement-scene": {
+      "apiName": "save-arrangement-scene",
+      "description": "Records a scene block belonging to a SongArrangement with section type, bar length, and preset ID.",
+      "displayName": "Save Arrangement Scene",
+      "operations": [
+        {
+          "objectTypeApiName": "ArrangementScene",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "arrangementId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArrangementId",
+          "required": true,
+          "typeClasses": []
+        },
+        "bars": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Bars",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "energy": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Energy",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "officialEndorsement": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "OfficialEndorsement",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "presetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PresetId",
+          "required": true,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rightsStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RightsStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "original-structural-preset",
+                    "value": "original-structural-preset"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sceneOrder": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SceneOrder",
+          "required": true,
+          "typeClasses": []
+        },
+        "section": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Section",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "intro",
+                    "value": "intro"
+                  },
+                  {
+                    "displayName": "groove",
+                    "value": "groove"
+                  },
+                  {
+                    "displayName": "break",
+                    "value": "break"
+                  },
+                  {
+                    "displayName": "build",
+                    "value": "build"
+                  },
+                  {
+                    "displayName": "drop",
+                    "value": "drop"
+                  },
+                  {
+                    "displayName": "outro",
+                    "value": "outro"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "usesCopyrightedSamplesOrMelodies": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "UsesCopyrightedSamplesOrMelodies",
+          "required": true,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.save-arrangement-scene",
+      "status": "ACTIVE"
+    },
+    "save-step-pattern-override": {
+      "apiName": "save-step-pattern-override",
+      "description": "Records a 12-step or 16-step drum sequencer override pattern for a SongArrangement.",
+      "displayName": "Save Step Pattern Override",
+      "operations": [
+        {
+          "objectTypeApiName": "StepPatternOverride",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "activeStepCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ActiveStepCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "arrangementId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArrangementId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "patternJson": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PatternJson",
+          "required": true,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "stepsPerBar": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StepsPerBar",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.save-step-pattern-override",
+      "status": "ACTIVE"
+    },
     "start-listening-session": {
       "apiName": "start-listening-session",
       "description": "Registers a local acoustic listening session with rawAudioBytesSent strictly equal to 0.",
@@ -2488,6 +3249,239 @@
         }
       },
       "rid": "ri.action.start-listening-session",
+      "status": "ACTIVE"
+    },
+    "update-stem-mix-state": {
+      "apiName": "update-stem-mix-state",
+      "description": "Records a 5-stem live mixer snapshot (kick, perc, bass, chords, lead) with mute/solo/gain.",
+      "displayName": "Update Stem Mix State",
+      "operations": [
+        {
+          "objectTypeApiName": "StemMixState",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "arrangementId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArrangementId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "gain": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Gain",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "muted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Muted",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawAudioBytesSent": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RawAudioBytesSent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "solo": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Solo",
+          "required": true,
+          "typeClasses": []
+        },
+        "stemId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StemId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "kick",
+                    "value": "kick"
+                  },
+                  {
+                    "displayName": "perc",
+                    "value": "perc"
+                  },
+                  {
+                    "displayName": "bass",
+                    "value": "bass"
+                  },
+                  {
+                    "displayName": "chords",
+                    "value": "chords"
+                  },
+                  {
+                    "displayName": "lead",
+                    "value": "lead"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.update-stem-mix-state",
       "status": "ACTIVE"
     },
     "validate-bed-coordinates": {
@@ -2795,6 +3789,288 @@
     }
   },
   "objectTypes": {
+    "ArrangementScene": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "songArrangement",
+          "cardinality": "ONE",
+          "displayName": "songArrangement",
+          "foreignKeyPropertyApiName": "arrangementId",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-scene.ArrangementScene",
+          "objectTypeApiName": "SongArrangement",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ArrangementScene",
+        "datasources": [],
+        "description": "An ordered scene block within a SongArrangement supporting per-section preset blending (AWAI-5129).",
+        "displayName": "Arrangement Scene",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "arrangementId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArrangementId",
+            "rid": "ri.ArrangementScene.arrangementId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bars": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Bars",
+            "rid": "ri.ArrangementScene.bars",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArrangementScene.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ArrangementScene.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ArrangementScene.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "energy": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Energy",
+            "rid": "ri.ArrangementScene.energy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ArrangementScene.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ArrangementScene.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ArrangementScene.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "officialEndorsement": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "OfficialEndorsement",
+            "rid": "ri.ArrangementScene.officialEndorsement",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArrangementScene.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "presetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PresetId",
+            "rid": "ri.ArrangementScene.presetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.ArrangementScene.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArrangementScene.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rightsStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RightsStatus",
+            "rid": "ri.ArrangementScene.rightsStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sceneOrder": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SceneOrder",
+            "rid": "ri.ArrangementScene.sceneOrder",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "section": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Section",
+            "rid": "ri.ArrangementScene.section",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ArrangementScene.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "usesCopyrightedSamplesOrMelodies": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "UsesCopyrightedSamplesOrMelodies",
+            "rid": "ri.ArrangementScene.usesCopyrightedSamplesOrMelodies",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ArrangementScene.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ArrangementScene",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "AssetSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -5243,6 +6519,804 @@
       },
       "sharedPropertyTypeMapping": {}
     },
+    "SongArrangement": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "workspaceSession",
+          "cardinality": "ONE",
+          "displayName": "workspaceSession",
+          "foreignKeyPropertyApiName": "workspaceSessionId",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-song-arrangement.SongArrangement",
+          "objectTypeApiName": "WorkspaceSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "scenes",
+          "cardinality": "MANY",
+          "displayName": "scenes",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-scene.ArrangementScene",
+          "objectTypeApiName": "ArrangementScene",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "stemMixStates",
+          "cardinality": "MANY",
+          "displayName": "stemMixStates",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-stem-mix-state.StemMixState",
+          "objectTypeApiName": "StemMixState",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "stepPatternOverrides",
+          "cardinality": "MANY",
+          "displayName": "stepPatternOverrides",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-step-pattern-override.StepPatternOverride",
+          "objectTypeApiName": "StepPatternOverride",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SongArrangement",
+        "datasources": [],
+        "description": "A multi-section procedural song arrangement binding scenes, tempo, key, swing, and 5-stem mix state (AWAI-5129 / JUN-1837).",
+        "displayName": "Song Arrangement",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "arrangementName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArrangementName",
+            "rid": "ri.SongArrangement.arrangementName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bpm": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Bpm",
+            "rid": "ri.SongArrangement.bpm",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SongArrangement.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.SongArrangement.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.SongArrangement.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SongArrangement.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.SongArrangement.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.SongArrangement.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "musicalKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MusicalKey",
+            "rid": "ri.SongArrangement.musicalKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "officialEndorsement": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "OfficialEndorsement",
+            "rid": "ri.SongArrangement.officialEndorsement",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SongArrangement.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.SongArrangement.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SongArrangement.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rightsStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RightsStatus",
+            "rid": "ri.SongArrangement.rightsStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sceneCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SceneCount",
+            "rid": "ri.SongArrangement.sceneCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Seed",
+            "rid": "ri.SongArrangement.seed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "swingPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SwingPercent",
+            "rid": "ri.SongArrangement.swingPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "templateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TemplateId",
+            "rid": "ri.SongArrangement.templateId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalBars": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalBars",
+            "rid": "ri.SongArrangement.totalBars",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.SongArrangement.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "usesCopyrightedSamplesOrMelodies": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "UsesCopyrightedSamplesOrMelodies",
+            "rid": "ri.SongArrangement.usesCopyrightedSamplesOrMelodies",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.SongArrangement.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "workspaceSessionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceSessionId",
+            "rid": "ri.SongArrangement.workspaceSessionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SongArrangement",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "StemMixState": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "songArrangement",
+          "cardinality": "ONE",
+          "displayName": "songArrangement",
+          "foreignKeyPropertyApiName": "arrangementId",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-stem-mix-state.StemMixState",
+          "objectTypeApiName": "SongArrangement",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "StemMixState",
+        "datasources": [],
+        "description": "Real-time 5-stem mixer state (kick, perc, bass, chords, lead) with gain, mute, and solo flags (AWAI-5129).",
+        "displayName": "Stem Mix State",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "arrangementId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArrangementId",
+            "rid": "ri.StemMixState.arrangementId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StemMixState.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.StemMixState.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.StemMixState.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.StemMixState.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.StemMixState.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "gain": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Gain",
+            "rid": "ri.StemMixState.gain",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.StemMixState.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "muted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Muted",
+            "rid": "ri.StemMixState.muted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StemMixState.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.StemMixState.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StemMixState.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "solo": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Solo",
+            "rid": "ri.StemMixState.solo",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stemId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StemId",
+            "rid": "ri.StemMixState.stemId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.StemMixState.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.StemMixState.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.StemMixState",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "StepPatternOverride": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "songArrangement",
+          "cardinality": "ONE",
+          "displayName": "songArrangement",
+          "foreignKeyPropertyApiName": "arrangementId",
+          "linkTypeRid": "ri.SongArrangement.song-arrangement-step-pattern-override.StepPatternOverride",
+          "objectTypeApiName": "SongArrangement",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "StepPatternOverride",
+        "datasources": [],
+        "description": "Interactive 12-step (3/4) or 16-step (4/4) drum sequencer pattern override bound to a SongArrangement (AWAI-5129).",
+        "displayName": "Step Pattern Override",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "activeStepCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ActiveStepCount",
+            "rid": "ri.StepPatternOverride.activeStepCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "arrangementId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArrangementId",
+            "rid": "ri.StepPatternOverride.arrangementId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StepPatternOverride.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.StepPatternOverride.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.StepPatternOverride.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.StepPatternOverride.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.StepPatternOverride.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.StepPatternOverride.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StepPatternOverride.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "patternJson": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PatternJson",
+            "rid": "ri.StepPatternOverride.patternJson",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawAudioBytesSent": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RawAudioBytesSent",
+            "rid": "ri.StepPatternOverride.rawAudioBytesSent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StepPatternOverride.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stepsPerBar": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StepsPerBar",
+            "rid": "ri.StepPatternOverride.stepsPerBar",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.StepPatternOverride.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.StepPatternOverride.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.StepPatternOverride",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "StructuralStylePreset": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -5614,6 +7688,14 @@
           "displayName": "listeningSessions",
           "linkTypeRid": "ri.WorkspaceSession.workspace-session-listening-session.ListeningSession",
           "objectTypeApiName": "ListeningSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "songArrangements",
+          "cardinality": "MANY",
+          "displayName": "songArrangements",
+          "linkTypeRid": "ri.WorkspaceSession.workspace-session-song-arrangement.SongArrangement",
+          "objectTypeApiName": "SongArrangement",
           "status": "ACTIVE"
         }
       ],

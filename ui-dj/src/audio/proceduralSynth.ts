@@ -74,11 +74,11 @@ const NOTE_SEMITONES: Readonly<Record<string, number>> = {
   B: 11,
 };
 
-function clamp(v: number, lo: number, hi: number): number {
+export function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a |= 0;
@@ -89,11 +89,11 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function midiToHz(midi: number): number {
+export function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-function parseKeyToMidi(keyLabel: string | null | undefined, fallback: string): {
+export function parseKeyToMidi(keyLabel: string | null | undefined, fallback: string): {
   readonly rootMidi: number;
   readonly keyLabel: string;
   readonly minor: boolean;
@@ -118,18 +118,18 @@ function parseKeyToMidi(keyLabel: string | null | undefined, fallback: string): 
 const TWO_PI = Math.PI * 2;
 const INV_TWO_PI = 1 / TWO_PI;
 
-function fastTriangle(phase: number): number {
+export function fastTriangle(phase: number): number {
   const frac = phase * INV_TWO_PI;
   return 4 * Math.abs(frac - Math.floor(frac + 0.5)) - 1;
 }
 
-function panGains(pan: number): readonly [number, number] {
+export function panGains(pan: number): readonly [number, number] {
   const p = clamp(pan, -1, 1);
   const angle = ((p + 1) * Math.PI) / 4;
   return [Math.cos(angle), Math.sin(angle)];
 }
 
-function renderKick(
+export function renderKick(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -214,7 +214,7 @@ function renderKick(
   }
 }
 
-function renderPercAccent(
+export function renderPercAccent(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -277,7 +277,7 @@ function renderPercAccent(
   }
 }
 
-function renderTopPerc(
+export function renderTopPerc(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -325,7 +325,7 @@ function renderTopPerc(
   }
 }
 
-function renderBassNote(
+export function renderBassNote(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -399,7 +399,7 @@ function renderBassNote(
   }
 }
 
-function renderChordVoice(
+export function renderChordVoice(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -527,7 +527,7 @@ function renderChordVoice(
   }
 }
 
-function renderPadOrMotif(
+export function renderPadOrMotif(
   left: Float32Array,
   right: Float32Array,
   startFrame: number,
@@ -615,7 +615,7 @@ function renderPadOrMotif(
   }
 }
 
-function applySvfSweep(
+export function applySvfSweep(
   buf: Float32Array,
   sampleRate: number,
   hpfHz: number,

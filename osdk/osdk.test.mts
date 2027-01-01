@@ -234,4 +234,130 @@ describe("cloud-itonami/app-itonami-daw Palantir OSDK & Kotoba OaC", () => {
       false,
     );
   });
+
+  it("registers AWAI-5129 arrangement, scene, stem mix, and step override objects under JUN-1837", () => {
+    const summary = getSchemaSummary();
+    for (const objName of [
+      "SongArrangement",
+      "ArrangementScene",
+      "StemMixState",
+      "StepPatternOverride",
+    ]) {
+      assert.ok(summary.objectTypes.includes(objName), `Missing ObjectType ${objName}`);
+    }
+    for (const actionName of [
+      "create-song-arrangement",
+      "save-arrangement-scene",
+      "update-stem-mix-state",
+      "save-step-pattern-override",
+    ]) {
+      assert.ok(actionName in ACTION_BINDINGS, `Missing action binding ${actionName}`);
+    }
+
+    const runtime = createDomainOsdkRuntime();
+    const createdAt = "2027-01-01T00:00:00.000Z";
+    const arrBase: Record<string, unknown> = {
+      entityId: "arr-quick-24",
+      workspaceSessionId: "ws-kami-dj-local",
+      arrangementName: "Quick 24-bar Set",
+      templateId: "quick-24",
+      bpm: 124,
+      musicalKey: "F major",
+      swingPercent: 55,
+      totalBars: 24,
+      sceneCount: 7,
+      seed: 5129,
+      rightsStatus: RIGHTS_STATUS_ORIGINAL,
+      usesCopyrightedSamplesOrMelodies: false,
+      officialEndorsement: false,
+      rawAudioBytesSent: 0,
+      egressPermitted: false,
+      executionMode: "VALIDATE_ONLY",
+      governanceStatus: "admitted",
+      createdAt,
+    };
+    arrBase.validationDigest = computeValidationDigest(arrBase);
+    assert.equal(runtime.executeAction("create-song-arrangement", "VALIDATE_ONLY", arrBase).ok, true);
+    assert.equal(
+      runtime.executeAction("create-song-arrangement", "VALIDATE_AND_EXECUTE", {
+        ...arrBase,
+        executionMode: "VALIDATE_AND_EXECUTE",
+      }).ok,
+      true,
+    );
+
+    const sceneBase: Record<string, unknown> = {
+      entityId: "scene-1",
+      arrangementId: "arr-quick-24",
+      sceneOrder: 0,
+      section: "intro",
+      bars: 2,
+      presetId: "acoustic-choro-groove",
+      energy: 0.65,
+      rightsStatus: RIGHTS_STATUS_ORIGINAL,
+      usesCopyrightedSamplesOrMelodies: false,
+      officialEndorsement: false,
+      rawAudioBytesSent: 0,
+      egressPermitted: false,
+      executionMode: "VALIDATE_ONLY",
+      governanceStatus: "admitted",
+      createdAt,
+    };
+    sceneBase.validationDigest = computeValidationDigest(sceneBase);
+    assert.equal(runtime.executeAction("save-arrangement-scene", "VALIDATE_AND_EXECUTE", sceneBase).ok, true);
+
+    const stemBase: Record<string, unknown> = {
+      entityId: "stem-bass-1",
+      arrangementId: "arr-quick-24",
+      stemId: "bass",
+      gain: 0.85,
+      muted: true,
+      solo: false,
+      rawAudioBytesSent: 0,
+      egressPermitted: false,
+      executionMode: "VALIDATE_ONLY",
+      governanceStatus: "admitted",
+      createdAt,
+    };
+    stemBase.validationDigest = computeValidationDigest(stemBase);
+    assert.equal(runtime.executeAction("update-stem-mix-state", "VALIDATE_AND_EXECUTE", stemBase).ok, true);
+
+    const stepBase: Record<string, unknown> = {
+      entityId: "step-override-1",
+      arrangementId: "arr-quick-24",
+      stepsPerBar: 16,
+      patternJson: JSON.stringify({ kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0] }),
+      activeStepCount: 4,
+      rawAudioBytesSent: 0,
+      egressPermitted: false,
+      executionMode: "VALIDATE_ONLY",
+      governanceStatus: "admitted",
+      createdAt,
+    };
+    stepBase.validationDigest = computeValidationDigest(stepBase);
+    assert.equal(runtime.executeAction("save-step-pattern-override", "VALIDATE_AND_EXECUTE", stepBase).ok, true);
+
+    // Reject rights violation and non-zero raw audio fail-closed
+    assert.equal(
+      runtime.executeAction("create-song-arrangement", "VALIDATE_ONLY", {
+        ...arrBase,
+        entityId: "arr-bad-rights",
+        usesCopyrightedSamplesOrMelodies: true,
+      }).ok,
+      false,
+    );
+    assert.equal(
+      runtime.executeAction("update-stem-mix-state", "VALIDATE_ONLY", {
+        ...stemBase,
+        entityId: "stem-bad-raw",
+        rawAudioBytesSent: 64,
+      }).ok,
+      false,
+    );
+
+    assert.equal(runtime.listObjects("SongArrangement").length, 1);
+    assert.equal(runtime.listObjects("ArrangementScene").length, 1);
+    assert.equal(runtime.listObjects("StemMixState").length, 1);
+    assert.equal(runtime.listObjects("StepPatternOverride").length, 1);
+  });
 });

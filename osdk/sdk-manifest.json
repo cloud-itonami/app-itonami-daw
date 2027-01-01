@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-daw-v1",
   "ontologyApiName": "cloudItonamiAppItonamiDaw",
-  "ontologySha256": "851fee8fd9494b8095f229a8ba5c68c2636917aaa9e85bae16785e116f64690b",
-  "ontologyMetadataSha256": "a5317e86096f740e511e22179b0f0d2e3165c51ac501b2141cf378ea2d28992a",
-  "sdkTreeSha256": "7e75ff602c3a6bb09235d67b99737d87f4bb90bfd6a63369d9f250c3407fab28",
-  "fileCount": 32,
+  "ontologySha256": "bdb9cf80a4716eb324ecbd132c5f901e868d5864f144da19d785b30d361b9410",
+  "ontologyMetadataSha256": "b2a5c9aba6284a1775e7e424cb356fe8501263af205fbe8ddea0fbef436dd3c0",
+  "sdkTreeSha256": "3de5325f3dcdcafd3493f5100eeb1ac0aa28fb68f976a9ccbd6e2dfcabe84390",
+  "fileCount": 40,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,15 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "dce02476feb7ad8ebf5d084e8c815b9db1708d5cc8704bd9f462f6fa23d66301"
+      "sha256": "5b560df22f29fd8a7a91d093947670bbf836dee1bc98d3f0f689f0b494bbd5a0"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "99aa765745968dcfb11ea1eca82a5742d15f3fc5590e7fb1529f388ddc5089f4"
+      "sha256": "63ac90af5892937afa9f9c31b1aaffa24753f305dafb2c47f18393b3cb514a69"
+    },
+    {
+      "path": "sdk/ontology/actions/createSongArrangement.ts",
+      "sha256": "2b93c36bfa83fc9031de74c61f1a5f7510447d9662ab5e1e0e6cf7682ec64573"
     },
     {
       "path": "sdk/ontology/actions/ingestAssetSource.ts",
@@ -55,8 +59,20 @@
       "sha256": "8d989d983f2c4df1e718884254c9d1b7daf5c6f9e1f5d7ada679fb221099b49f"
     },
     {
+      "path": "sdk/ontology/actions/saveArrangementScene.ts",
+      "sha256": "1185bde336295ad7ff8bffac65f7646f7182d09a3c3d44f4db2e45edd0c4465c"
+    },
+    {
+      "path": "sdk/ontology/actions/saveStepPatternOverride.ts",
+      "sha256": "42e5034d26bb0fa3be83e726d058511ac743f6dc7866b83043e37ed2e0f3f142"
+    },
+    {
       "path": "sdk/ontology/actions/startListeningSession.ts",
       "sha256": "430fb8704ef98d0c6577a9a7ac305b03d322294e45d7dd368b8be70c1b40581f"
+    },
+    {
+      "path": "sdk/ontology/actions/updateStemMixState.ts",
+      "sha256": "aea1bf5c1beccafef7d5f73a53ff38ab63647ca5c36f3bff096ae0221cf13cb3"
     },
     {
       "path": "sdk/ontology/actions/validateBedCoordinates.ts",
@@ -76,7 +92,11 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "0353100bb5de4c9c7d482fc6ae9fc3722347c8788b65036cc1071d9a6980abf3"
+      "sha256": "3bf74b94678477b1be661a764e75218ee41bd07fb8f80461df7a6a7611b822df"
+    },
+    {
+      "path": "sdk/ontology/objects/ArrangementScene.ts",
+      "sha256": "1f266dc811129e66eea5d1f3f488f0d83806589c6893ddcb9e2c47eb3345fd11"
     },
     {
       "path": "sdk/ontology/objects/AssetSource.ts",
@@ -123,12 +143,24 @@
       "sha256": "c45a9b0fa83ab24cfe1d1bf7332f0725c1960c588540c636dc9f34ee05de6536"
     },
     {
+      "path": "sdk/ontology/objects/SongArrangement.ts",
+      "sha256": "7ad3fdec3e726fef08c0716f6c3e251a09e514c59325cc183564b158e5280d22"
+    },
+    {
+      "path": "sdk/ontology/objects/StemMixState.ts",
+      "sha256": "7c46af27a2e13b4498ecb0434d3c5f47b6112564f6f2f8c593c5c16f9bdb7e3f"
+    },
+    {
+      "path": "sdk/ontology/objects/StepPatternOverride.ts",
+      "sha256": "035761b9bfbd9ba7107a99c742bf35949b59ac7640831ac16d616376d899b1f6"
+    },
+    {
       "path": "sdk/ontology/objects/StructuralStylePreset.ts",
       "sha256": "502516710fc7fb01dd7ec490353cb9fb6ba30dbb15474bfa61185946c3df0653"
     },
     {
       "path": "sdk/ontology/objects/WorkspaceSession.ts",
-      "sha256": "f110dc4f972223892c8c80093306fe5bf092718aaedee661288b448e4474cc1e"
+      "sha256": "6b226255773bd6910bcb3870569743db7272a4ba0b8b16b6e2aa3212adfb94f2"
     },
     {
       "path": "sdk/ontology/queries.ts",

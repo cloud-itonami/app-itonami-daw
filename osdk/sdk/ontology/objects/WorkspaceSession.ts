@@ -5,6 +5,7 @@ import type { AudioObjectBed } from './AudioObjectBed.js';
 import type { AssetSource } from './AssetSource.js';
 import type { PluginPackage } from './PluginPackage.js';
 import type { ListeningSession } from './ListeningSession.js';
+import type { SongArrangement } from './SongArrangement.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -41,6 +42,7 @@ export namespace WorkspaceSession {
     readonly audioObjectBeds: AudioObjectBed.ObjectSet;
     readonly listeningSessions: ListeningSession.ObjectSet;
     readonly pluginPackage: $SingleLinkAccessor<PluginPackage>;
+    readonly songArrangements: SongArrangement.ObjectSet;
   }
 
   export interface Props {
@@ -183,6 +185,7 @@ export interface WorkspaceSession extends $ObjectTypeDefinition {
       audioObjectBeds: $ObjectMetadata.Link<AudioObjectBed, true>;
       listeningSessions: $ObjectMetadata.Link<ListeningSession, true>;
       pluginPackage: $ObjectMetadata.Link<PluginPackage, false>;
+      songArrangements: $ObjectMetadata.Link<SongArrangement, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';

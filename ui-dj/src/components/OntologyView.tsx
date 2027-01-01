@@ -1,10 +1,14 @@
 import { Component, type ErrorInfo, type ReactNode, useState } from "react";
 import { ObjectTable } from "@osdk/react-components/object-table";
 import {
+  ArrangementScene,
   AudioFeatureSnapshot,
   DeckTransitionPlan,
   GenerationProposal,
   ListeningSession,
+  SongArrangement,
+  StemMixState,
+  StepPatternOverride,
   StructuralStylePreset,
 } from "@kami-daw/osdk-sdk";
 import {
@@ -38,6 +42,10 @@ class TableErrorBoundary extends Component<{ children: ReactNode; fallback: Reac
 
 const OBJECT_DEFS = {
   StructuralStylePreset,
+  SongArrangement,
+  ArrangementScene,
+  StemMixState,
+  StepPatternOverride,
   ListeningSession,
   AudioFeatureSnapshot,
   GenerationProposal,
@@ -178,13 +186,7 @@ export function OntologyView({
         </div>
       )}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.35fr) minmax(280px, 1fr)",
-          gap: 10,
-        }}
-      >
+      <div className="ontology-detail-grid">
         <div className="ontology-table-wrap" style={{ minHeight: 200 }}>
           <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 8, fontFamily: "var(--mono)" }}>
             VALIDATE_ONLY → VALIDATE_AND_EXECUTE Action Receipts ({storeSnapshot.receipts.length})

@@ -1,3 +1,4 @@
+export { createSongArrangement } from './actions/createSongArrangement.js';
 export { ingestAssetSource } from './actions/ingestAssetSource.js';
 export { installPluginPackage } from './actions/installPluginPackage.js';
 export { openWorkspaceSession } from './actions/openWorkspaceSession.js';
@@ -7,5 +8,8 @@ export { recordAudioFeatureSnapshot } from './actions/recordAudioFeatureSnapshot
 export { registerStylePreset } from './actions/registerStylePreset.js';
 export { revokePublisherTrust } from './actions/revokePublisherTrust.js';
 export { rotateSigningKey } from './actions/rotateSigningKey.js';
+export { saveArrangementScene } from './actions/saveArrangementScene.js';
+export { saveStepPatternOverride } from './actions/saveStepPatternOverride.js';
 export { startListeningSession } from './actions/startListeningSession.js';
+export { updateStemMixState } from './actions/updateStemMixState.js';
 export { validateBedCoordinates } from './actions/validateBedCoordinates.js';
