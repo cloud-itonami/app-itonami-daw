@@ -4,6 +4,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { ACTION_BINDINGS, CROSS_ONTOLOGY_MODE, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
 import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
+import {
+  RIGHTS_STATUS_ORIGINAL,
+  STYLE_PRESETS,
+  hasForbiddenCopyrightTerm,
+  validateStylePresetRights,
+} from "./style-presets.mts";
 
 const osdkDir = import.meta.dirname;
 
@@ -152,5 +158,80 @@ describe("cloud-itonami/app-itonami-daw Palantir OSDK & Kotoba OaC", () => {
     });
     assert.equal(exec.ok, true);
     assert.equal(runtime.listObjects("GenerationProposal").length, 1);
+  });
+
+  it("registers AWAI-5114 original structural style presets and enforces JUN-1837 rights guards", () => {
+    const summary = getSchemaSummary();
+    assert.ok(summary.objectTypes.includes("StructuralStylePreset"));
+    assert.ok("register-style-preset" in ACTION_BINDINGS);
+    assert.equal(STYLE_PRESETS.length, 6);
+
+    const runtime = createDomainOsdkRuntime();
+    for (const preset of STYLE_PRESETS) {
+      assert.deepEqual(validateStylePresetRights(preset), { ok: true });
+      assert.equal(preset.rightsStatus, RIGHTS_STATUS_ORIGINAL);
+      assert.equal(preset.usesCopyrightedSamplesOrMelodies, false);
+      assert.equal(preset.officialEndorsement, false);
+      assert.equal(hasForbiddenCopyrightTerm(preset.generationPromptTemplate), false);
+
+      const base: Record<string, unknown> = {
+        entityId: `preset-${preset.presetId}`,
+        presetId: preset.presetId,
+        labelJa: preset.labelJa,
+        labelEn: preset.labelEn,
+        family: preset.family,
+        timeSignature: preset.timeSignature,
+        bpmMin: preset.bpmRange[0],
+        bpmMax: preset.bpmRange[1],
+        defaultBpm: preset.defaultBpm,
+        swingPercent: preset.swingPercent,
+        preferredCamelotKeys: preset.preferredCamelotKeys.join(","),
+        rightsStatus: preset.rightsStatus,
+        usesCopyrightedSamplesOrMelodies: false,
+        officialEndorsement: false,
+        generationPromptTemplate: preset.generationPromptTemplate,
+        egressPermitted: false,
+        executionMode: "VALIDATE_ONLY",
+        governanceStatus: "admitted",
+        createdAt: "2027-01-01T00:00:00.000Z",
+      };
+      base.validationDigest = computeValidationDigest(base);
+
+      const dry = runtime.executeAction("register-style-preset", "VALIDATE_ONLY", base);
+      assert.equal(dry.ok, true, `Dry-run failed for ${preset.presetId}: ${dry.reason}`);
+      const exec = runtime.executeAction("register-style-preset", "VALIDATE_AND_EXECUTE", {
+        ...base,
+        executionMode: "VALIDATE_AND_EXECUTE",
+      });
+      assert.equal(exec.ok, true, `Execute failed for ${preset.presetId}: ${exec.reason}`);
+    }
+    assert.equal(runtime.listObjects("StructuralStylePreset").length, 6);
+
+    // Fail-closed rights checks
+    assert.equal(
+      runtime.executeAction("register-style-preset", "VALIDATE_ONLY", {
+        entityId: "bad-sample",
+        egressPermitted: false,
+        usesCopyrightedSamplesOrMelodies: true,
+      }).ok,
+      false,
+    );
+    assert.equal(
+      runtime.executeAction("register-style-preset", "VALIDATE_ONLY", {
+        entityId: "bad-endorse",
+        egressPermitted: false,
+        officialEndorsement: true,
+      }).ok,
+      false,
+    );
+    assert.equal(
+      runtime.executeAction("propose-generation", "VALIDATE_ONLY", {
+        entityId: "bad-term",
+        egressPermitted: false,
+        rawAudioBytesSent: 0,
+        stylePrompt: "choro birds inspired song",
+      }).ok,
+      false,
+    );
   });
 });

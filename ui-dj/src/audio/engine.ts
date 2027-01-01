@@ -21,8 +21,20 @@ import {
   type SourceMode,
   type TransitionAlert,
 } from "./dsp";
+import {
+  RIGHTS_STATUS_ORIGINAL,
+  type RightsStatus,
+  type SectionId,
+  type StylePresetId,
+} from "@kami-daw/osdk-presets";
+import {
+  extractStereoPeaks,
+  pcmToWavBytes,
+  renderProceduralPreset,
+  type ProceduralRenderParams,
+} from "./proceduralSynth";
 
-export type DeckBOrigin = "offline-synth" | "loopback-bridge";
+export type DeckBOrigin = "procedural-synth" | "offline-synth" | "loopback-bridge";
 
 export interface LoadedDeckBTrack {
   readonly id: string;
@@ -41,12 +53,22 @@ export interface LoadedDeckBTrack {
   readonly buffer: AudioBuffer;
   readonly createdAt: string;
   readonly elapsedSec: number | null;
+  readonly presetId?: StylePresetId;
+  readonly section?: SectionId;
+  readonly timeSignature?: "3/4" | "4/4";
+  readonly swingPercent?: number;
+  readonly bars?: 4 | 8 | 16;
+  readonly targetDeck?: "A" | "B";
+  readonly rightsStatus: RightsStatus;
+  readonly usesCopyrightedSamplesOrMelodies: false;
+  readonly officialEndorsement: false;
 }
 
 export interface EngineCallbacks {
   readonly onSnapshot: (snapshot: FeatureSnapshot, alert: TransitionAlert, beatPhase: number) => void;
   readonly onContextState: (state: AudioContextState | "closed") => void;
   readonly onDeckBPosition: (progress01: number, playing: boolean) => void;
+  readonly onDeckAPosition?: (progress01: number, playing: boolean) => void;
   readonly onError: (message: string) => void;
 }
 
@@ -337,7 +359,7 @@ export async function synthesizeOfflinePreview(
 
   return {
     id: `take-synth-${proposal.seed}-${Date.now()}`,
-    label: "OFFLINE SYNTH PREVIEW — not MusicGen",
+    label: "ローカル手続き型シンセ（オフライン・外部送信ゼロ）",
     origin: "offline-synth",
     model: "offline-synth-preview",
     durationSec: Math.round(buffer.duration * 100) / 100,
@@ -352,6 +374,66 @@ export async function synthesizeOfflinePreview(
     buffer,
     createdAt: new Date().toISOString(),
     elapsedSec,
+    rightsStatus: RIGHTS_STATUS_ORIGINAL,
+    usesCopyrightedSamplesOrMelodies: false,
+    officialEndorsement: false,
+  };
+}
+
+/**
+ * Deterministic multi-layer procedural structural preset renderer (AWAI-5114).
+ * Runs 100% offline with zero network calls and zero copyrighted audio/melodies.
+ */
+export async function synthesizeProceduralTrack(
+  params: ProceduralRenderParams & { readonly targetDeck: "A" | "B" },
+): Promise<LoadedDeckBTrack> {
+  const t0 = performance.now();
+  const sampleRate = params.sampleRate ?? 44100;
+  const rendered = renderProceduralPreset({ ...params, sampleRate });
+
+  const offline = new OfflineAudioContext(2, rendered.frameCount, rendered.sampleRate);
+  const buffer = offline.createBuffer(2, rendered.frameCount, rendered.sampleRate);
+  buffer.copyToChannel(new Float32Array(rendered.left), 0);
+  buffer.copyToChannel(new Float32Array(rendered.right), 1);
+
+  const wavBytes = pcmToWavBytes(rendered.left, rendered.right, rendered.sampleRate);
+  const wavBlob = new Blob([wavBytes.slice().buffer], { type: "audio/wav" });
+  const elapsedSec = Math.round(((performance.now() - t0) / 1000) * 100) / 100;
+
+  let sha256: string | null = null;
+  if (globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", wavBytes.slice().buffer);
+    sha256 = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  return {
+    id: `take-${rendered.presetId}-${rendered.section}-s${rendered.seed}-${Date.now()}`,
+    label: "ローカル手続き型シンセ生成（オフライン対応・外部送信ゼロ）",
+    origin: "procedural-synth",
+    model: "procedural-synth",
+    durationSec: rendered.durationSec,
+    sampleRate: rendered.sampleRate,
+    bpm: rendered.bpm,
+    key: rendered.key,
+    seed: rendered.seed,
+    prompt: rendered.generationPrompt,
+    sha256,
+    peaks: extractStereoPeaks(rendered.left, rendered.right, 96),
+    wavBlob,
+    buffer,
+    createdAt: new Date().toISOString(),
+    elapsedSec,
+    presetId: rendered.presetId,
+    section: rendered.section,
+    timeSignature: rendered.timeSignature,
+    swingPercent: rendered.swingPercent,
+    bars: rendered.bars,
+    targetDeck: params.targetDeck,
+    rightsStatus: RIGHTS_STATUS_ORIGINAL,
+    usesCopyrightedSamplesOrMelodies: false,
+    officialEndorsement: false,
   };
 }
 
@@ -364,6 +446,11 @@ export class KamiDjAudioEngine {
   private analyser: AnalyserNode | null = null;
 
   private deckASource: AudioBufferSourceNode | MediaStreamAudioSourceNode | null = null;
+  private deckAGenSource: AudioBufferSourceNode | null = null;
+  private deckABuffer: AudioBuffer | null = null;
+  private deckAPlaying = false;
+  private deckAStartedAt = 0;
+  private deckALoop = true;
   private deckBSource: AudioBufferSourceNode | null = null;
   private micStream: MediaStream | null = null;
   private deckBBuffer: AudioBuffer | null = null;
@@ -609,6 +696,12 @@ export class KamiDjAudioEngine {
           const progress = this.deckBLoop ? (elapsed % dur) / dur : Math.min(1, elapsed / dur);
           this.callbacks.onDeckBPosition(progress, true);
         }
+        if (this.deckAPlaying && this.deckABuffer && this.callbacks.onDeckAPosition) {
+          const elapsed = this.ctx.currentTime - this.deckAStartedAt;
+          const dur = Math.max(0.01, this.deckABuffer.duration);
+          const progress = this.deckALoop ? (elapsed % dur) / dur : Math.min(1, elapsed / dur);
+          this.callbacks.onDeckAPosition(progress, true);
+        }
       }, POLL_MS);
     } catch (err) {
       this.stopListening();
@@ -644,6 +737,60 @@ export class KamiDjAudioEngine {
   public async decodeWavArrayBuffer(arrayBuffer: ArrayBuffer): Promise<AudioBuffer> {
     const ctx = await this.ensureContext();
     return ctx.decodeAudioData(arrayBuffer.slice(0));
+  }
+
+  public loadDeckABuffer(buffer: AudioBuffer): void {
+    this.stopDeckAGenerated();
+    this.deckABuffer = buffer;
+  }
+
+  public async playDeckAGenerated(): Promise<void> {
+    if (!this.deckABuffer) return;
+    const ctx = await this.ensureContext();
+    if (!this.deckAGain || !this.analyser) return;
+    this.stopDeckAGenerated();
+    const src = ctx.createBufferSource();
+    src.buffer = this.deckABuffer;
+    src.loop = this.deckALoop;
+    src.connect(this.analyser);
+    src.connect(this.deckAGain);
+    src.onended = () => {
+      if (!this.deckALoop && this.deckAGenSource === src) {
+        this.deckAPlaying = false;
+        this.deckAGenSource = null;
+        this.callbacks.onDeckAPosition?.(0, false);
+      }
+    };
+    this.deckAGenSource = src;
+    this.deckAStartedAt = ctx.currentTime;
+    this.deckAPlaying = true;
+    src.start(0);
+    this.callbacks.onDeckAPosition?.(0, true);
+  }
+
+  public stopDeckAGenerated(): void {
+    if (this.deckAGenSource) {
+      try {
+        this.deckAGenSource.stop();
+      } catch {
+        // ignore
+      }
+      try {
+        this.deckAGenSource.disconnect();
+      } catch {
+        // ignore
+      }
+      this.deckAGenSource = null;
+    }
+    this.deckAPlaying = false;
+    this.callbacks.onDeckAPosition?.(0, false);
+  }
+
+  public setDeckALoop(loop: boolean): void {
+    this.deckALoop = loop;
+    if (this.deckAGenSource) {
+      this.deckAGenSource.loop = loop;
+    }
   }
 
   public loadDeckBBuffer(buffer: AudioBuffer): void {
@@ -742,6 +889,7 @@ export class KamiDjAudioEngine {
 
   public dispose(): void {
     this.stopListening();
+    this.stopDeckAGenerated();
     this.stopDeckB();
     if (typeof window !== "undefined") {
       window.removeEventListener("beforeunload", this.onUnload);

@@ -163,8 +163,17 @@
     (:verification-state :hypothesis)
     (:primary-key :kami-daw-ontology/entityId)
     (:required [:kami-daw-ontology/entityId :kami-daw-ontology/featureSnapshotId :kami-daw-ontology/stylePrompt :kami-daw-ontology/durationSec :kami-daw-ontology/seed :kami-daw-ontology/model :kami-daw-ontology/epistemicStatus :kami-daw-ontology/egressMode :kami-daw-ontology/rawAudioBytesSent])
-    (:invariant "Artist impersonation cues are forbidden, durationSec is bounded 4..30, default egressMode is egress-off, and rawAudioBytesSent is 0.")
-    (:meaning "Deterministic music generation proposal derived from local acoustic features."))
+    (:invariant "Artist impersonation and copyrighted song/artist cues are forbidden, rightsStatus is original-structural-preset with usesCopyrightedSamplesOrMelodies=false and officialEndorsement=false, durationSec is bounded 4..30, default egressMode is egress-off, and rawAudioBytesSent is 0.")
+    (:meaning "Deterministic music generation proposal derived from local acoustic features and optional structural style preset."))
+
+  (class :kami-daw-ontology/StructuralStylePreset
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-daw-ontology/entityId)
+    (:required [:kami-daw-ontology/entityId :kami-daw-ontology/presetId :kami-daw-ontology/family :kami-daw-ontology/timeSignature :kami-daw-ontology/rightsStatus :kami-daw-ontology/usesCopyrightedSamplesOrMelodies :kami-daw-ontology/officialEndorsement])
+    (:invariant "Original structural preset only (JUN-1837); zero copyrighted samples, melodies, or official endorsements.")
+    (:meaning "Canonical procedural musical-structure preset describing BPM range, meter, swing, Camelot keys, harmony degrees, drum grid, section curves, and instrument roles (AWAI-5114)."))
 
   (class :kami-daw-ontology/DeckTransitionPlan
     (:extends [:kotoba/Resource])
@@ -195,6 +204,11 @@
     (:to :kami-daw-ontology/DeckTransitionPlan)
     (:foreign-key :kami-daw-ontology/proposalId))
 
+  (relation :kami-daw-ontology/structuralStylePresetGenerationProposal
+    (:from :kami-daw-ontology/StructuralStylePreset)
+    (:to :kami-daw-ontology/GenerationProposal)
+    (:foreign-key :kami-daw-ontology/stylePresetId))
+
   (action :kami-daw-ontology/start-listening-session
     (:target :kami-daw-ontology/ListeningSession)
     (:execution-protocol :validate-only-then-execute)
@@ -218,5 +232,11 @@
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
     (:meaning "Creates a bounded equal-power 2-deck DJ transition plan."))
+
+  (action :kami-daw-ontology/register-style-preset
+    (:target :kami-daw-ontology/StructuralStylePreset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers an original, non-infringing procedural musical-structure preset (AWAI-5114 / JUN-1837)."))
 
 )

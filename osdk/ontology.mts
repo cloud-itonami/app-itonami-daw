@@ -29,7 +29,9 @@ const reqDbl = () => ({ customParameterType: "double" as const, required: true }
 const reqBool = () => ({ customParameterType: "boolean" as const, required: true });
 const reqTs = () => ({ customParameterType: "timestamp" as const, required: true });
 const optStr = () => ({ customParameterType: "string" as const, required: false });
+const optInt = () => ({ customParameterType: "integer" as const, required: false });
 const optDbl = () => ({ customParameterType: "double" as const, required: false });
+const optBool = () => ({ customParameterType: "boolean" as const, required: false });
 const reqChoice = (values: readonly string[]) => ({
   customParameterType: "string" as const,
   required: true,
@@ -654,6 +656,15 @@ export const objGenerationProposal = defineObject({
     epistemicStatus: str(),
     egressMode: str(),
     rawAudioBytesSent: int(),
+    stylePresetId: str(),
+    section: str(),
+    timeSignature: str(),
+    swingPercent: dbl(),
+    bars: int(),
+    targetDeck: str(),
+    rightsStatus: str(),
+    usesCopyrightedSamplesOrMelodies: bool(),
+    officialEndorsement: bool(),
     repositoryAnchorId: str(),
     canonicalTargetId: str(),
     ontologyVerificationState: str(),
@@ -684,6 +695,42 @@ export const objDeckTransitionPlan = defineObject({
     loopBars: int(),
     epistemicStatus: str(),
     rawAudioBytesSent: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStructuralStylePreset = defineObject({
+  apiName: "StructuralStylePreset",
+  displayName: "Structural Style Preset",
+  pluralDisplayName: "Structural Style Presets",
+  description: "An original, non-infringing procedural musical-structure preset (AWAI-5114 / JUN-1837).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    presetId: str(),
+    labelJa: str(),
+    labelEn: str(),
+    family: str(),
+    timeSignature: str(),
+    bpmMin: dbl(),
+    bpmMax: dbl(),
+    defaultBpm: dbl(),
+    swingPercent: dbl(),
+    preferredCamelotKeys: str(),
+    rightsStatus: str(),
+    usesCopyrightedSamplesOrMelodies: bool(),
+    officialEndorsement: bool(),
+    generationPromptTemplate: str(),
     repositoryAnchorId: str(),
     canonicalTargetId: str(),
     ontologyVerificationState: str(),
@@ -788,6 +835,29 @@ export const linkGenerationProposalDeckTransitionPlan = defineLink({
   manyForeignKeyProperty: "proposalId",
 });
 
+export const linkStructuralStylePresetGenerationProposal = defineLink({
+  apiName: "structuralStylePresetGenerationProposal",
+  one: {
+    object: objStructuralStylePreset,
+    metadata: {
+      apiName: "generationProposals",
+      displayName: "generationProposals",
+      pluralDisplayName: "generationProposals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGenerationProposal,
+    metadata: {
+      apiName: "structuralStylePreset",
+      displayName: "structuralStylePreset",
+      pluralDisplayName: "structuralStylePreset",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "stylePresetId",
+});
+
 export const actionStartListeningSession = defineCreateObjectAction({
   objectType: objListeningSession,
   apiName: "start-listening-session",
@@ -849,10 +919,49 @@ export const actionProposeGeneration = defineCreateObjectAction({
     stylePrompt: reqStr(),
     durationSec: reqInt(),
     seed: reqInt(),
-    model: reqChoice(["musicgen-small"]),
+    model: reqChoice(["procedural-synth", "offline-synth-preview", "musicgen-small"]),
     epistemicStatus: reqChoice(["hypothesis"]),
     egressMode: reqChoice(["egress-off", "loopback-bridge"]),
     rawAudioBytesSent: reqInt(),
+    stylePresetId: optStr(),
+    section: optStr(),
+    timeSignature: optStr(),
+    swingPercent: optDbl(),
+    bars: optInt(),
+    targetDeck: optStr(),
+    rightsStatus: optStr(),
+    usesCopyrightedSamplesOrMelodies: optBool(),
+    officialEndorsement: optBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterStylePreset = defineCreateObjectAction({
+  objectType: objStructuralStylePreset,
+  apiName: "register-style-preset",
+  displayName: "Register Structural Style Preset",
+  description: "Registers an original, non-infringing procedural musical-structure preset (AWAI-5114 / JUN-1837).",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    presetId: reqStr(),
+    labelJa: reqStr(),
+    labelEn: reqStr(),
+    family: reqChoice(["acoustic-chamber", "club-house"]),
+    timeSignature: reqChoice(["3/4", "4/4"]),
+    bpmMin: reqDbl(),
+    bpmMax: reqDbl(),
+    defaultBpm: reqDbl(),
+    swingPercent: reqDbl(),
+    preferredCamelotKeys: reqStr(),
+    rightsStatus: reqChoice(["original-structural-preset"]),
+    usesCopyrightedSamplesOrMelodies: reqBool(),
+    officialEndorsement: reqBool(),
+    generationPromptTemplate: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

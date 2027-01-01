@@ -5,6 +5,7 @@ import {
   DeckTransitionPlan,
   GenerationProposal,
   ListeningSession,
+  StructuralStylePreset,
 } from "@kami-daw/osdk-sdk";
 import {
   TRACKED_OBJECT_TYPES,
@@ -36,6 +37,7 @@ class TableErrorBoundary extends Component<{ children: ReactNode; fallback: Reac
 }
 
 const OBJECT_DEFS = {
+  StructuralStylePreset,
   ListeningSession,
   AudioFeatureSnapshot,
   GenerationProposal,
@@ -64,26 +66,31 @@ export function OntologyView({
       <thead>
         <tr>
           <th>entityId</th>
-          <th>egressPermitted</th>
+          <th>stylePresetId</th>
+          <th>section / swing</th>
+          <th>rightsStatus</th>
           <th>rawAudioBytesSent</th>
-          <th>status</th>
           <th>updatedAt</th>
         </tr>
       </thead>
       <tbody>
         {rows.length === 0 ? (
           <tr>
-            <td colSpan={5} style={{ color: "var(--ink-muted)" }}>
-              No {activeType} records yet — start Listening or run Offline Synth Preview / Generate.
+            <td colSpan={6} style={{ color: "var(--ink-muted)" }}>
+              No {activeType} records yet — generate a preset or start Listening.
             </td>
           </tr>
         ) : (
           rows.map((rec) => (
             <tr key={rec.__primaryKey} onClick={() => onSelectRecord(rec)}>
               <td>{rec.__primaryKey}</td>
-              <td>{String(rec.egressPermitted ?? false)}</td>
+              <td>{String(rec.stylePresetId ?? rec.presetId ?? "—")}</td>
+              <td>
+                {rec.section ? `${String(rec.section)} / ` : ""}
+                {rec.swingPercent !== undefined ? `${String(rec.swingPercent)}%` : "—"}
+              </td>
+              <td>{String(rec.rightsStatus ?? "—")}</td>
               <td>{String(rec.rawAudioBytesSent ?? 0)}</td>
-              <td>{String(rec.epistemicStatus ?? rec.bpmStatus ?? rec.governanceStatus ?? "recorded")}</td>
               <td>{String(rec.updatedAt ?? rec.createdAt ?? "—")}</td>
             </tr>
           ))
@@ -130,9 +137,11 @@ export function OntologyView({
         <span style={{ color: "var(--ink-dim)" }}>
           Local Foundry v2 adapter · <strong>{ontologyRid}</strong> · zero external server URL
         </span>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span className="chip chip-emerald">rawAudioBytesSent === 0</span>
-          <span className="chip chip-amber">epistemicStatus: hypothesis</span>
+          <span className="chip chip-amber">original-structural-preset</span>
+          <span className="chip chip-cyan">usesCopyrightedSamplesOrMelodies: false</span>
+          <span className="chip chip-cyan">officialEndorsement: false</span>
           <button
             type="button"
             className="chip-btn"

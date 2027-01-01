@@ -4,6 +4,7 @@ export { openWorkspaceSession } from './actions/openWorkspaceSession.js';
 export { planDeckTransition } from './actions/planDeckTransition.js';
 export { proposeGeneration } from './actions/proposeGeneration.js';
 export { recordAudioFeatureSnapshot } from './actions/recordAudioFeatureSnapshot.js';
+export { registerStylePreset } from './actions/registerStylePreset.js';
 export { revokePublisherTrust } from './actions/revokePublisherTrust.js';
 export { rotateSigningKey } from './actions/rotateSigningKey.js';
 export { startListeningSession } from './actions/startListeningSession.js';

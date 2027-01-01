@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hasForbiddenCopyrightTerm } from "../osdk/style-presets.mts";
 
 export const ALLOWED_MODELS = ["musicgen-small"] as const;
 export type AllowedModel = (typeof ALLOWED_MODELS)[number];
@@ -350,6 +351,14 @@ export function validateGenerationRequest(input: unknown): ValidationResult {
       status: 400,
       code: "impersonation_cue_rejected",
       reason: "Prompts must not contain artist impersonation cues",
+    };
+  }
+  if (hasForbiddenCopyrightTerm(stylePrompt)) {
+    return {
+      ok: false,
+      status: 400,
+      code: "copyright_term_rejected",
+      reason: "Prompts must not contain copyrighted song titles or artist names (JUN-1837)",
     };
   }
 

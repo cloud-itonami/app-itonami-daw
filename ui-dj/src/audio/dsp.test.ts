@@ -110,6 +110,10 @@ describe("DSP parity with listen.cljk", () => {
 
     expect(containsImpersonationCue("in the style of Daft Punk")).toBe(true);
     expect(sanitizeStylePrompt("in the style of Famous Artist\n\x07")).not.toMatch(/Famous/);
+    expect(sanitizeStylePrompt("choro birds freetempo groove")).not.toMatch(/choro|birds|freetempo/i);
+    expect(p1.rightsStatus).toBe("original-structural-preset");
+    expect(p1.usesCopyrightedSamplesOrMelodies).toBe(false);
+    expect(p1.officialEndorsement).toBe(false);
     expect(containsSecret("sk-proj-1234567890abcdefghijklmnop")).toBe(true);
     expect(sanitizeStylePrompt("sk-proj-1234567890abcdefghijklmnop")).not.toMatch(/sk-proj/);
     expect(clampDurationSec(1)).toBe(4);

@@ -7,6 +7,14 @@
  * globals; raw audio never leaves the host (rawAudioBytesSent === 0).
  */
 
+import {
+  hasForbiddenCopyrightTerm,
+  RIGHTS_STATUS_ORIGINAL,
+  type RightsStatus,
+  type SectionId,
+  type StylePresetId,
+} from "@kami-daw/osdk-presets";
+
 export type EgressMode = "egress-off" | "loopback-bridge";
 export type EpistemicStatus = "hypothesis" | "unmeasured";
 export type SourceMode = "room-loop" | "microphone" | "audio-file";
@@ -226,6 +234,15 @@ export interface GenerationProposalModel {
   readonly epistemicStatus: "hypothesis";
   readonly egressMode: EgressMode;
   readonly rawAudioBytesSent: 0;
+  readonly stylePresetId?: StylePresetId;
+  readonly section?: SectionId;
+  readonly timeSignature?: "3/4" | "4/4";
+  readonly swingPercent?: number;
+  readonly bars?: 4 | 8 | 16;
+  readonly targetDeck?: "A" | "B";
+  readonly rightsStatus: RightsStatus;
+  readonly usesCopyrightedSamplesOrMelodies: false;
+  readonly officialEndorsement: false;
 }
 
 export interface DeckTransitionPlanModel {
@@ -676,6 +693,7 @@ export function sanitizeStylePrompt(text: string): string {
   const collapsed = cleaned.replace(/\s+/g, " ").trim();
   if (!collapsed) return DEFAULT_NEUTRAL_PROMPT;
   if (containsImpersonationCue(collapsed)) return DEFAULT_NEUTRAL_PROMPT;
+  if (hasForbiddenCopyrightTerm(collapsed)) return DEFAULT_NEUTRAL_PROMPT;
   if (containsSecret(collapsed)) return DEFAULT_NEUTRAL_PROMPT;
   if (collapsed.length > MAX_PROMPT_LENGTH) {
     return collapsed.slice(0, MAX_PROMPT_LENGTH).trim();
@@ -726,6 +744,12 @@ export interface ProposeGenerationOptions {
   readonly seed?: number;
   readonly stylePrompt?: string;
   readonly proposalId?: string;
+  readonly stylePresetId?: StylePresetId;
+  readonly section?: SectionId;
+  readonly timeSignature?: "3/4" | "4/4";
+  readonly swingPercent?: number;
+  readonly bars?: 4 | 8 | 16;
+  readonly targetDeck?: "A" | "B";
 }
 
 export function proposeGeneration(
@@ -764,6 +788,15 @@ export function proposeGeneration(
     epistemicStatus: "hypothesis",
     egressMode: safeEgress,
     rawAudioBytesSent: 0,
+    ...(opts.stylePresetId ? { stylePresetId: opts.stylePresetId } : {}),
+    ...(opts.section ? { section: opts.section } : {}),
+    ...(opts.timeSignature ? { timeSignature: opts.timeSignature } : {}),
+    ...(opts.swingPercent !== undefined ? { swingPercent: opts.swingPercent } : {}),
+    ...(opts.bars ? { bars: opts.bars } : {}),
+    ...(opts.targetDeck ? { targetDeck: opts.targetDeck } : {}),
+    rightsStatus: RIGHTS_STATUS_ORIGINAL,
+    usesCopyrightedSamplesOrMelodies: false,
+    officialEndorsement: false,
   };
 }
 

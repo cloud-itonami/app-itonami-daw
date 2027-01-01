@@ -12,12 +12,18 @@
 
 import { createClient, type Client } from "@osdk/client";
 import ontologyMetadataRaw from "@kami-daw/osdk-metadata";
+import {
+  hasForbiddenCopyrightTerm,
+  RIGHTS_STATUS_ORIGINAL,
+  STYLE_PRESETS,
+} from "@kami-daw/osdk-presets";
 import { $ontologyRid } from "@kami-daw/osdk-sdk";
 
 const ORIGIN = "https://offline.invalid";
 const ONTOLOGY_PATH = `/api/v2/ontologies/${$ontologyRid}`;
 
 export const TRACKED_OBJECT_TYPES = [
+  "StructuralStylePreset",
   "ListeningSession",
   "AudioFeatureSnapshot",
   "GenerationProposal",
@@ -27,6 +33,7 @@ export const TRACKED_OBJECT_TYPES = [
 export type TrackedObjectType = (typeof TRACKED_OBJECT_TYPES)[number];
 
 export const ACTION_BINDINGS = {
+  "register-style-preset": { objectType: "StructuralStylePreset" as const, primaryKey: "entityId" },
   "start-listening-session": { objectType: "ListeningSession" as const, primaryKey: "entityId" },
   "record-audio-feature-snapshot": { objectType: "AudioFeatureSnapshot" as const, primaryKey: "entityId" },
   "propose-generation": { objectType: "GenerationProposal" as const, primaryKey: "entityId" },
@@ -36,6 +43,7 @@ export const ACTION_BINDINGS = {
 export type DjActionApiName = keyof typeof ACTION_BINDINGS;
 
 const CAMEL_TO_KEBAB = new Map<string, DjActionApiName>([
+  ["registerStylePreset", "register-style-preset"],
   ["startListeningSession", "start-listening-session"],
   ["recordAudioFeatureSnapshot", "record-audio-feature-snapshot"],
   ["proposeGeneration", "propose-generation"],
@@ -131,6 +139,25 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
     params.rawAudioBytesSent !== 0
   ) {
     throw new Error("Green-Cross violation (ADR-2608130100): rawAudioBytesSent must be strictly 0");
+  }
+  if (params.usesCopyrightedSamplesOrMelodies === true) {
+    throw new Error("Rights violation (JUN-1837): usesCopyrightedSamplesOrMelodies=true rejected fail-closed");
+  }
+  if (params.officialEndorsement === true) {
+    throw new Error("Rights violation (JUN-1837): officialEndorsement=true rejected fail-closed");
+  }
+  if (
+    "rightsStatus" in params &&
+    params.rightsStatus !== undefined &&
+    params.rightsStatus !== RIGHTS_STATUS_ORIGINAL
+  ) {
+    throw new Error(`Rights violation (JUN-1837): rightsStatus must be "${RIGHTS_STATUS_ORIGINAL}"`);
+  }
+  for (const field of ["stylePrompt", "generationPromptTemplate"] as const) {
+    const val = params[field];
+    if (typeof val === "string" && hasForbiddenCopyrightTerm(val)) {
+      throw new Error(`Rights violation (JUN-1837): forbidden copyright/impersonation term in "${field}"`);
+    }
   }
   for (const [k, v] of Object.entries(params)) {
     if (FORBIDDEN_CREDENTIAL_KEYS.has(k.toLowerCase())) {
@@ -230,6 +257,7 @@ export function createLocalOsdkRuntime(): LocalOsdkRuntime {
   const getSnapshot = (): LocalStoreSnapshot => ({
     version,
     recordsByType: {
+      StructuralStylePreset: Array.from(stores.get("StructuralStylePreset")!.values()).reverse(),
       ListeningSession: Array.from(stores.get("ListeningSession")!.values()).reverse(),
       AudioFeatureSnapshot: Array.from(stores.get("AudioFeatureSnapshot")!.values()).reverse(),
       GenerationProposal: Array.from(stores.get("GenerationProposal")!.values()).reverse(),
@@ -506,4 +534,44 @@ export function createLocalOsdkRuntime(): LocalOsdkRuntime {
     getSnapshot,
     executeTwoPhaseAction,
   };
+}
+
+let seedInFlight: WeakMap<LocalOsdkRuntime, Promise<void>> = new WeakMap();
+
+export function seedCanonicalStylePresets(runtime: LocalOsdkRuntime): Promise<void> {
+  const existingPromise = seedInFlight.get(runtime);
+  if (existingPromise) return existingPromise;
+  const promise = (async () => {
+    const existingIds = new Set(
+      runtime.getSnapshot().recordsByType.StructuralStylePreset.map((r) => r.__primaryKey),
+    );
+    const createdAt = new Date().toISOString();
+    for (const preset of STYLE_PRESETS) {
+      const entityId = `preset-${preset.presetId}`;
+      if (existingIds.has(entityId)) continue;
+      await runtime.executeTwoPhaseAction("register-style-preset", {
+        entityId,
+        presetId: preset.presetId,
+        labelJa: preset.labelJa,
+        labelEn: preset.labelEn,
+        family: preset.family,
+        timeSignature: preset.timeSignature,
+        bpmMin: preset.bpmRange[0],
+        bpmMax: preset.bpmRange[1],
+        defaultBpm: preset.defaultBpm,
+        swingPercent: preset.swingPercent,
+        preferredCamelotKeys: preset.preferredCamelotKeys.join(","),
+        rightsStatus: preset.rightsStatus,
+        usesCopyrightedSamplesOrMelodies: false,
+        officialEndorsement: false,
+        generationPromptTemplate: preset.generationPromptTemplate,
+        egressPermitted: false,
+        rawAudioBytesSent: 0,
+        governanceStatus: "recorded",
+        createdAt,
+      });
+    }
+  })();
+  seedInFlight.set(runtime, promise);
+  return promise;
 }

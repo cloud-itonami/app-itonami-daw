@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ListeningSession } from "@kami-daw/osdk-sdk";
-import { computeValidationDigest, createLocalOsdkRuntime } from "./localClient";
+import { ListeningSession, StructuralStylePreset } from "@kami-daw/osdk-sdk";
+import {
+  computeValidationDigest,
+  createLocalOsdkRuntime,
+  seedCanonicalStylePresets,
+} from "./localClient";
 
 describe("localClient Foundry v2 adapter", () => {
   it("runs VALIDATE_ONLY -> VALIDATE_AND_EXECUTE and exposes objects via @osdk/client", async () => {
@@ -123,5 +127,45 @@ describe("localClient Foundry v2 adapter", () => {
       .where({ sourceMode: { $eq: "microphone" } })
       .fetchPage();
     expect(filtered.data.map((r) => r.entityId)).toEqual(["sess-filter-2"]);
+  });
+
+  it("seeds all 6 canonical structural style presets and rejects copyright violations", async () => {
+    const rt = createLocalOsdkRuntime();
+    await seedCanonicalStylePresets(rt);
+    await seedCanonicalStylePresets(rt); // idempotent on StrictMode double mount
+    const snap = rt.getSnapshot();
+    expect(snap.recordsByType.StructuralStylePreset).toHaveLength(6);
+
+    const page = await rt.client(StructuralStylePreset).fetchPage();
+    expect(page.data).toHaveLength(6);
+    for (const row of page.data) {
+      expect(row.rightsStatus).toBe("original-structural-preset");
+      expect(row.usesCopyrightedSamplesOrMelodies).toBe(false);
+      expect(row.officialEndorsement).toBe(false);
+    }
+
+    const bad = await rt.executeTwoPhaseAction("register-style-preset", {
+      entityId: "bad-preset",
+      presetId: "bad",
+      labelJa: "NG",
+      labelEn: "NG",
+      family: "club-house",
+      timeSignature: "4/4",
+      bpmMin: 120,
+      bpmMax: 124,
+      defaultBpm: 122,
+      swingPercent: 54,
+      preferredCamelotKeys: "8A",
+      rightsStatus: "original-structural-preset",
+      usesCopyrightedSamplesOrMelodies: true,
+      officialEndorsement: false,
+      generationPromptTemplate: "generic groove",
+      egressPermitted: false,
+      rawAudioBytesSent: 0,
+      governanceStatus: "recorded",
+      createdAt: new Date().toISOString(),
+    });
+    expect(bad.ok).toBe(false);
+    expect(bad.reason).toMatch(/JUN-1837/);
   });
 });

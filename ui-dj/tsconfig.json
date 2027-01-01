@@ -17,7 +17,8 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@kami-daw/osdk-sdk": ["../osdk/sdk/index.ts"],
-      "@kami-daw/osdk-metadata": ["../osdk/ontology-metadata.json"]
+      "@kami-daw/osdk-metadata": ["../osdk/ontology-metadata.json"],
+      "@kami-daw/osdk-presets": ["../osdk/style-presets.mts"]
     }
   },
   "include": ["src", "vite.config.ts"]

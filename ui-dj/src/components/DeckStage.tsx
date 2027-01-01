@@ -32,6 +32,7 @@ export interface DeckStageProps {
   readonly listening: boolean;
   readonly deckBPlaying: boolean;
   readonly proposedKey: string | null;
+  readonly preferredCamelotKeys?: readonly string[];
   readonly keyHistory: readonly string[];
   readonly storeSnapshot: LocalStoreSnapshot;
   readonly selectedRecordId: string | null;
@@ -161,7 +162,9 @@ function buildOntologyGraph(store: LocalStoreSnapshot): {
         col.title === "SNAPSHOTS"
           ? `${rec.estimatedBpm ?? "—"} BPM`
           : col.title === "PROPOSALS"
-            ? `${rec.model ?? "musicgen"}`
+            ? rec.stylePresetId
+              ? `${String(rec.stylePresetId).slice(0, 12)} · ${String(rec.section ?? "")}`
+              : `${rec.model ?? "musicgen"}`
             : col.title === "TRANSITIONS"
               ? `x${Number(rec.playbackRate ?? 1).toFixed(2)}`
               : `${rec.sourceMode ?? "room"}`;
@@ -432,6 +435,7 @@ export function DeckStage(props: DeckStageProps) {
       if (p.mode === "harmonic") {
         const deckAEntry = keyToCamelot(p.snapshot.key);
         const deckBEntry = keyToCamelot(p.proposedKey);
+        const preferred = new Set(p.preferredCamelotKeys ?? []);
         const compat = new Set(deckAEntry ? compatibleCamelotCodes(deckAEntry.code) : []);
         const outerR = 148;
         const innerR = 96;
@@ -441,6 +445,7 @@ export function DeckStage(props: DeckStageProps) {
           const pos = camelotPos(entry.number, radius);
           const isA = deckAEntry?.code === entry.code;
           const isB = deckBEntry?.code === entry.code;
+          const isPreferred = preferred.has(entry.code);
           const isCompat = compat.has(entry.code);
           const fill: [number, number, number, number] = isA
             ? [56, 189, 248, 250]
@@ -448,14 +453,18 @@ export function DeckStage(props: DeckStageProps) {
               ? [52, 211, 153, 240]
               : isCompat
                 ? [245, 158, 11, 195]
-                : [30, 41, 59, 210];
+                : isPreferred
+                  ? [139, 92, 246, 165]
+                  : [30, 41, 59, 210];
           const stroke: [number, number, number, number] = isA
             ? [248, 250, 252, 255]
             : isB
               ? [167, 243, 208, 255]
-              : isCompat
-                ? [245, 158, 11, 255]
-                : [71, 85, 105, 180];
+              : isPreferred
+                ? [196, 181, 253, 255]
+                : isCompat
+                  ? [245, 158, 11, 255]
+                  : [71, 85, 105, 180];
           return {
             ...entry,
             position: pos,
@@ -824,7 +833,7 @@ export function DeckStage(props: DeckStageProps) {
         </span>
         <span>
           {props.mode === "harmonic"
-            ? `A ${deckAEntry?.code ?? "—"} · B ${deckBEntry?.code ?? "—"}`
+            ? `A ${deckAEntry?.code ?? "—"} · B ${deckBEntry?.code ?? "—"} · Preset ★ ${(props.preferredCamelotKeys ?? []).join("/") || "—"}`
             : "Local Analysis Only · rawAudioBytesSent=0"}
         </span>
       </div>

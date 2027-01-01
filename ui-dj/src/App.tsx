@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOsdkTheme } from "@osdk/react-components/experimental/theme";
 import {
+  getStylePreset,
+  RIGHTS_STATUS_ORIGINAL,
+  type SectionId,
+  type StylePresetId,
+} from "@kami-daw/osdk-presets";
+import {
   buildFeatureSnapshot,
   buildStylePrompt,
   clampDurationSec,
@@ -22,10 +28,12 @@ import {
   extractWaveformPeaks,
   KamiDjAudioEngine,
   synthesizeOfflinePreview,
+  synthesizeProceduralTrack,
   type LoadedDeckBTrack,
 } from "./audio/engine";
 import { DeckStage, type StageMode } from "./components/DeckStage";
 import { OntologyView } from "./components/OntologyView";
+import { StylePresetPanel } from "./components/StylePresetPanel";
 import { WaveformCanvas } from "./components/WaveformCanvas";
 import type {
   LocalOntologyRecord,
@@ -84,12 +92,26 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
   const [bpmSync, setBpmSync] = useState(true);
   const [deckBLoop, setDeckBLoop] = useState(true);
 
+  // Style & structure preset controls (AWAI-5114)
+  const initialPreset = getStylePreset("bossa-house-sparkle");
+  const [presetId, setPresetId] = useState<StylePresetId>(initialPreset.presetId);
+  const [section, setSection] = useState<SectionId>("groove");
+  const [presetBpm, setPresetBpm] = useState<number>(initialPreset.defaultBpm);
+  const [selectedKey, setSelectedKey] = useState<string>(initialPreset.defaultKey);
+  const [swingPercent, setSwingPercent] = useState<number>(initialPreset.swingPercent);
+  const [bars, setBars] = useState<4 | 8 | 16>(4);
+  const [energy, setEnergy] = useState<number>(0.78);
+  const [targetDeck, setTargetDeck] = useState<"A" | "B">("B");
+  const [deckATake, setDeckATake] = useState<LoadedDeckBTrack | null>(null);
+  const [deckAPlaying, setDeckAPlaying] = useState(false);
+  const [deckAProgress, setDeckAProgress] = useState(0);
+
   // Proposal controls
-  const [prompt, setPrompt] = useState(DEFAULT_NEUTRAL_PROMPT);
-  const [promptTouched, setPromptTouched] = useState(false);
-  const [bpmOverride, setBpmOverride] = useState<string>("");
+  const [prompt, setPrompt] = useState(initialPreset.generationPromptTemplate);
+  const [promptTouched, setPromptTouched] = useState(true);
+  const [bpmOverride, setBpmOverride] = useState<string>(String(initialPreset.defaultBpm));
   const [durationSec, setDurationSec] = useState(8);
-  const [seed, setSeed] = useState(5008);
+  const [seed, setSeed] = useState(5114);
   const [consentBridge, setConsentBridge] = useState(false);
   const [bridgeHealth, setBridgeHealth] = useState<BridgeHealth>({
     status: "checking",
@@ -181,6 +203,10 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
         setDeckBProgress(prog);
         setDeckBPlaying(playing);
       },
+      onDeckAPosition: (prog, playing) => {
+        setDeckAProgress(prog);
+        setDeckAPlaying(playing);
+      },
       onError: (msg) => {
         setErrorMsg(msg);
         setListening(false);
@@ -245,6 +271,8 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
     return snapshot.bpm;
   }, [bpmOverride, snapshot.bpm]);
 
+  const activePreset = getStylePreset(presetId);
+
   const currentProposal = useMemo(
     () =>
       proposeGeneration(
@@ -261,9 +289,28 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
           model: DEFAULT_MODEL,
           seed,
           stylePrompt: sanitizeStylePrompt(prompt),
+          stylePresetId: presetId,
+          section,
+          timeSignature: activePreset.timeSignature,
+          swingPercent,
+          bars,
+          targetDeck,
         },
       ),
-    [consentBridge, durationSec, effectiveBpm, prompt, seed, snapshot],
+    [
+      activePreset.timeSignature,
+      bars,
+      consentBridge,
+      durationSec,
+      effectiveBpm,
+      presetId,
+      prompt,
+      section,
+      seed,
+      snapshot,
+      swingPercent,
+      targetDeck,
+    ],
   );
 
   const transitionPlan = useMemo(
@@ -310,6 +357,7 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
       setListening(false);
       return;
     }
+    engine.stopDeckAGenerated();
     if (sourceMode === "audio-file" && !selectedFile) {
       fileInputRef.current?.click();
       return;
@@ -334,7 +382,22 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
     setListening(engine.isListening());
   };
 
-  const recordProposalAndTransition = async (proposalId: string, modelName: string) => {
+  const recordProposalAndTransition = async (
+    proposalId: string,
+    modelName: string,
+    meta?: {
+      readonly prompt?: string;
+      readonly bpm?: number | null;
+      readonly musicalKey?: string | null;
+      readonly durationSec?: number;
+      readonly stylePresetId?: StylePresetId;
+      readonly section?: SectionId;
+      readonly timeSignature?: "3/4" | "4/4";
+      readonly swingPercent?: number;
+      readonly bars?: 4 | 8 | 16;
+      readonly targetDeck?: "A" | "B";
+    },
+  ) => {
     const iso = new Date().toISOString();
     const latestSnapId =
       storeSnapshot.recordsByType.AudioFeatureSnapshot[0]?.__primaryKey ??
@@ -343,15 +406,24 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
     await runtime.executeTwoPhaseAction("propose-generation", {
       entityId: proposalId,
       featureSnapshotId: latestSnapId,
-      bpm: currentProposal.bpm,
-      musicalKey: currentProposal.key,
+      bpm: meta?.bpm ?? currentProposal.bpm,
+      musicalKey: meta?.musicalKey ?? currentProposal.key ?? selectedKey,
       energy: currentProposal.energy,
-      stylePrompt: currentProposal.stylePrompt,
-      durationSec: currentProposal.durationSec,
+      stylePrompt: sanitizeStylePrompt(meta?.prompt ?? currentProposal.stylePrompt),
+      durationSec: clampDurationSec(meta?.durationSec ?? currentProposal.durationSec),
       seed: currentProposal.seed,
       model: modelName,
       epistemicStatus: "hypothesis",
-      egressMode: currentProposal.egressMode,
+      egressMode: modelName === "musicgen-small" ? currentProposal.egressMode : "egress-off",
+      stylePresetId: meta?.stylePresetId ?? presetId,
+      section: meta?.section ?? section,
+      timeSignature: meta?.timeSignature ?? activePreset.timeSignature,
+      swingPercent: meta?.swingPercent ?? swingPercent,
+      bars: meta?.bars ?? bars,
+      targetDeck: meta?.targetDeck ?? targetDeck,
+      rightsStatus: RIGHTS_STATUS_ORIGINAL,
+      usesCopyrightedSamplesOrMelodies: false,
+      officialEndorsement: false,
       createdAt: iso,
       egressPermitted: false,
       rawAudioBytesSent: 0,
@@ -365,13 +437,70 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
       crossfadeSec: transitionPlan.crossfadeSec,
       crossfadeCurve: "equal-power",
       filterCutoffHz: filterHz,
-      loopBars: transitionPlan.loopBars,
+      loopBars: meta?.bars ?? transitionPlan.loopBars,
       epistemicStatus: "hypothesis",
       createdAt: iso,
       egressPermitted: false,
       rawAudioBytesSent: 0,
       governanceStatus: "recorded",
     });
+  };
+
+  const handlePresetChange = (nextId: StylePresetId) => {
+    const nextPreset = getStylePreset(nextId);
+    setPresetId(nextId);
+    setPresetBpm(nextPreset.defaultBpm);
+    setBpmOverride(String(nextPreset.defaultBpm));
+    setSelectedKey(nextPreset.defaultKey);
+    setSwingPercent(nextPreset.swingPercent);
+    setPrompt(nextPreset.generationPromptTemplate);
+    setPromptTouched(true);
+  };
+
+  const handleGenerateProcedural = async () => {
+    setErrorMsg(null);
+    setGenerating("synth");
+    startGenTimer();
+    try {
+      const take = await synthesizeProceduralTrack({
+        presetId,
+        section,
+        bpm: presetBpm,
+        key: selectedKey,
+        swingPercent,
+        bars,
+        energy,
+        seed,
+        targetDeck,
+      });
+      if (targetDeck === "A") {
+        engineRef.current?.stopListening();
+        setListening(false);
+        engineRef.current?.loadDeckABuffer(take.buffer);
+        setDeckATake(take);
+      } else {
+        engineRef.current?.loadDeckBBuffer(take.buffer);
+        setActiveTake(take);
+      }
+      setTakes((prev) => [take, ...prev].slice(0, 12));
+      await recordProposalAndTransition(take.id, "procedural-synth", {
+        prompt: take.prompt,
+        bpm: take.bpm,
+        musicalKey: take.key,
+        durationSec: take.durationSec,
+        stylePresetId: presetId,
+        section,
+        timeSignature: take.timeSignature,
+        swingPercent: take.swingPercent,
+        bars: take.bars,
+        targetDeck,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      stopGenTimer();
+      setGenerating("none");
+    }
   };
 
   const startGenTimer = () => {
@@ -482,6 +611,9 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
         buffer: decoded,
         createdAt: new Date().toISOString(),
         elapsedSec,
+        rightsStatus: RIGHTS_STATUS_ORIGINAL,
+        usesCopyrightedSamplesOrMelodies: false,
+        officialEndorsement: false,
       };
       engine.loadDeckBBuffer(decoded);
       setActiveTake(take);
@@ -495,6 +627,18 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
     }
   };
 
+  const handleToggleDeckA = async () => {
+    const engine = engineRef.current;
+    if (!engine || !deckATake) return;
+    if (deckAPlaying) {
+      engine.stopDeckAGenerated();
+    } else {
+      engine.stopListening();
+      setListening(false);
+      await engine.playDeckAGenerated();
+    }
+  };
+
   const handleToggleDeckB = async () => {
     const engine = engineRef.current;
     if (!engine || !activeTake) return;
@@ -505,17 +649,19 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
     }
   };
 
-  const handleDownloadWav = () => {
-    if (!activeTake) return;
-    const url = URL.createObjectURL(activeTake.wavBlob);
+  const handleDownloadTrack = (track: LoadedDeckBTrack | null) => {
+    if (!track) return;
+    const url = URL.createObjectURL(track.wavBlob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${activeTake.id}.wav`;
+    a.download = `${track.id}.wav`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  const handleDownloadWav = () => handleDownloadTrack(activeTake);
 
   const handleSelectRecord = (rec: LocalOntologyRecord) => {
     setSelectedRecord(rec);
@@ -585,7 +731,7 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
           >
             <span>Ontology ({storeSnapshot.receipts.length})</span>
           </button>
-          <a className="legacy-link" href="/daw/">
+          <a className="legacy-link" href="./daw/">
             Legacy DAW
           </a>
           <button
@@ -631,7 +777,8 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
               filterHz={filterHz}
               listening={listening}
               deckBPlaying={deckBPlaying}
-              proposedKey={currentProposal.key}
+              proposedKey={currentProposal.key ?? selectedKey}
+              preferredCamelotKeys={activePreset.preferredCamelotKeys}
               keyHistory={keyHistory}
               storeSnapshot={storeSnapshot}
               selectedRecordId={selectedRecord?.__primaryKey ?? null}
@@ -667,6 +814,34 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
               </aside>
             )}
           </div>
+
+          {/* ── Original Structural Style Presets (AWAI-5114 / JUN-1837) ── */}
+          <StylePresetPanel
+            presetId={presetId}
+            onPresetChange={handlePresetChange}
+            section={section}
+            onSectionChange={setSection}
+            bpm={presetBpm}
+            onBpmChange={(next) => {
+              setPresetBpm(next);
+              setBpmOverride(String(next));
+            }}
+            selectedKey={selectedKey}
+            onKeyChange={setSelectedKey}
+            swingPercent={swingPercent}
+            onSwingChange={setSwingPercent}
+            energy={energy}
+            onEnergyChange={setEnergy}
+            bars={bars}
+            onBarsChange={setBars}
+            targetDeck={targetDeck}
+            onTargetDeckChange={setTargetDeck}
+            seed={seed}
+            onSeedChange={setSeed}
+            generating={generating === "synth"}
+            genElapsed={genElapsed}
+            onGenerateAndLoad={() => void handleGenerateProcedural()}
+          />
 
           {/* ── Lower 2-Deck DJ Console ── */}
           <section className="decks-grid" aria-label="Two-deck DJ console">
@@ -781,6 +956,35 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
                 </span>
                 <span>{alert.detected ? `${alert.rmsDeltaDb > 0 ? "+" : ""}${alert.rmsDeltaDb} dB` : ""}</span>
               </div>
+
+              {deckATake && (
+                <div className="waveform-box" data-testid="decka-generated-box">
+                  <WaveformCanvas
+                    peaks={deckATake.peaks}
+                    progress01={deckAProgress}
+                    playing={deckAPlaying}
+                    accent="#38bdf8"
+                  />
+                  <div className="deckb-meta">
+                    <span className="origin-badge synth">
+                      {deckATake.presetId ?? "preset"} · {deckATake.section ?? "—"} · {deckATake.timeSignature ?? "4/4"}
+                    </span>
+                    <span>{deckATake.durationSec.toFixed(1)}s · {deckATake.bpm ?? "—"} BPM</span>
+                  </div>
+                  <div className="deckb-transport">
+                    <button
+                      type="button"
+                      data-testid="decka-play-btn"
+                      onClick={() => void handleToggleDeckA()}
+                    >
+                      <span>{deckAPlaying ? "Stop Deck A" : "Play Deck A"}</span>
+                    </button>
+                    <button type="button" onClick={() => handleDownloadTrack(deckATake)}>
+                      <span>Download WAV</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Center Mixer */}
@@ -1027,7 +1231,7 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
                   >
                     {activeTake
                       ? activeTake.label
-                      : "OFFLINE SYNTH PREVIEW (NOT MusicGen) or MusicGen Bridge ready"}
+                      : "ローカル手続き型シンセ生成（オフライン対応・外部送信ゼロ）"}
                   </span>
                   {activeTake && (
                     <span>
@@ -1071,15 +1275,19 @@ export function App({ runtime }: { readonly runtime: LocalOsdkRuntime }) {
                 <button
                   key={t.id}
                   type="button"
-                  className={`take-item ${activeTake?.id === t.id ? "active" : ""}`}
+                  className={`take-item ${activeTake?.id === t.id || deckATake?.id === t.id ? "active" : ""}`}
                   onClick={() => {
-                    engineRef.current?.loadDeckBBuffer(t.buffer);
-                    setActiveTake(t);
+                    if (t.targetDeck === "A") {
+                      engineRef.current?.loadDeckABuffer(t.buffer);
+                      setDeckATake(t);
+                    } else {
+                      engineRef.current?.loadDeckBBuffer(t.buffer);
+                      setActiveTake(t);
+                    }
                   }}
                 >
                   <span>
-                    {t.origin === "loopback-bridge" ? "MG" : "SYNTH"} · {t.durationSec.toFixed(1)}s ·
-                    s{t.seed}
+                    {t.targetDeck ?? "B"} · {t.presetId ? `${t.presetId}/${t.section}` : t.origin === "loopback-bridge" ? "MG" : "SYNTH"} · {t.durationSec.toFixed(1)}s · s{t.seed}
                   </span>
                 </button>
               ))

@@ -9,4 +9,5 @@ export { ListeningSession } from './objects/ListeningSession.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
 export { PluginPackage } from './objects/PluginPackage.js';
 export { PublisherTrustRecord } from './objects/PublisherTrustRecord.js';
+export { StructuralStylePreset } from './objects/StructuralStylePreset.js';
 export { WorkspaceSession } from './objects/WorkspaceSession.js';

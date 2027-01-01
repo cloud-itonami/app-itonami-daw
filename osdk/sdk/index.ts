@@ -5,6 +5,7 @@ export {
   planDeckTransition,
   proposeGeneration,
   recordAudioFeatureSnapshot,
+  registerStylePreset,
   revokePublisherTrust,
   rotateSigningKey,
   startListeningSession,
@@ -27,6 +28,7 @@ export {
   SekaiShushuDomain,
   PluginPackage,
   PublisherTrustRecord,
+  StructuralStylePreset,
   WorkspaceSession,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

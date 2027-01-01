@@ -5,12 +5,14 @@ import { defineConfig } from "vite";
 const uiDir = import.meta.dirname;
 
 export default defineConfig({
+  base: "./",
   plugins: [react()],
-  cacheDir: "/Volumes/Extreme SSD/261201-development/wt/software-engineer/awai-5008-vite-cache",
+  ...(process.env.VITE_CACHE_DIR ? { cacheDir: process.env.VITE_CACHE_DIR } : {}),
   resolve: {
     alias: {
       "@kami-daw/osdk-sdk": resolve(uiDir, "../osdk/sdk/index.ts"),
       "@kami-daw/osdk-metadata": resolve(uiDir, "../osdk/ontology-metadata.json"),
+      "@kami-daw/osdk-presets": resolve(uiDir, "../osdk/style-presets.mts"),
       "@osdk/foundry.admin": resolve(uiDir, "src/osdk/optionalAdminStub.ts"),
     },
   },

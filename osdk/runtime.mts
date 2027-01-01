@@ -16,6 +16,7 @@ import {
   type ExecutionMode,
 } from "./constants.mts";
 import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
+import { hasForbiddenCopyrightTerm, RIGHTS_STATUS_ORIGINAL } from "./style-presets.mts";
 
 const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
@@ -75,6 +76,21 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   }
   if ("rawAudioBytesSent" in params && params.rawAudioBytesSent !== undefined && params.rawAudioBytesSent !== 0) {
     throw new Error(`Green-Cross violation (${GREEN_CROSS_ADR}): rawAudioBytesSent must be strictly 0`);
+  }
+  if (params.usesCopyrightedSamplesOrMelodies === true) {
+    throw new Error("Rights violation (JUN-1837): usesCopyrightedSamplesOrMelodies=true rejected fail-closed");
+  }
+  if (params.officialEndorsement === true) {
+    throw new Error("Rights violation (JUN-1837): officialEndorsement=true rejected fail-closed");
+  }
+  if ("rightsStatus" in params && params.rightsStatus !== undefined && params.rightsStatus !== RIGHTS_STATUS_ORIGINAL) {
+    throw new Error(`Rights violation (JUN-1837): rightsStatus must be "${RIGHTS_STATUS_ORIGINAL}"`);
+  }
+  for (const field of ["stylePrompt", "generationPromptTemplate"] as const) {
+    const val = params[field];
+    if (typeof val === "string" && hasForbiddenCopyrightTerm(val)) {
+      throw new Error(`Rights violation (JUN-1837): forbidden copyright/impersonation term in "${field}"`);
+    }
   }
   for (const [k, v] of Object.entries(params)) {
     if (FORBIDDEN_CREDENTIAL_KEYS.has(k.toLowerCase())) {

@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AudioFeatureSnapshot } from './AudioFeatureSnapshot.js';
 import type { DeckTransitionPlan } from './DeckTransitionPlan.js';
+import type { StructuralStylePreset } from './StructuralStylePreset.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +19,7 @@ import type {
 
 export namespace GenerationProposal {
   export type PropertyKeys =
+    | 'bars'
     | 'bpm'
     | 'canonicalTargetId'
     | 'createdAt'
@@ -32,20 +34,35 @@ export namespace GenerationProposal {
     | 'governanceStatus'
     | 'model'
     | 'musicalKey'
+    | 'officialEndorsement'
     | 'ontologyVerificationState'
     | 'rawAudioBytesSent'
     | 'repositoryAnchorId'
+    | 'rightsStatus'
+    | 'section'
     | 'seed'
+    | 'stylePresetId'
     | 'stylePrompt'
+    | 'swingPercent'
+    | 'targetDeck'
+    | 'timeSignature'
     | 'updatedAt'
+    | 'usesCopyrightedSamplesOrMelodies'
     | 'validationDigest';
 
   export interface Links {
     readonly deckTransitionPlans: DeckTransitionPlan.ObjectSet;
     readonly featureSnapshot: $SingleLinkAccessor<AudioFeatureSnapshot>;
+    readonly structuralStylePreset: $SingleLinkAccessor<StructuralStylePreset>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Bars'
+     */
+    readonly bars: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -133,6 +150,12 @@ export namespace GenerationProposal {
     /**
      *   property status: active
      *
+     *   display name: 'OfficialEndorsement'
+     */
+    readonly officialEndorsement: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OntologyVerificationState'
      */
     readonly ontologyVerificationState: $PropType['string'] | undefined;
@@ -151,9 +174,27 @@ export namespace GenerationProposal {
     /**
      *   property status: active
      *
+     *   display name: 'RightsStatus'
+     */
+    readonly rightsStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Section'
+     */
+    readonly section: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Seed'
      */
     readonly seed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StylePresetId'
+     */
+    readonly stylePresetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -163,9 +204,33 @@ export namespace GenerationProposal {
     /**
      *   property status: active
      *
+     *   display name: 'SwingPercent'
+     */
+    readonly swingPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetDeck'
+     */
+    readonly targetDeck: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TimeSignature'
+     */
+    readonly timeSignature: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UsesCopyrightedSamplesOrMelodies'
+     */
+    readonly usesCopyrightedSamplesOrMelodies: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -219,11 +284,18 @@ export interface GenerationProposal extends $ObjectTypeDefinition {
     links: {
       deckTransitionPlans: $ObjectMetadata.Link<DeckTransitionPlan, true>;
       featureSnapshot: $ObjectMetadata.Link<AudioFeatureSnapshot, false>;
+      structuralStylePreset: $ObjectMetadata.Link<StructuralStylePreset, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Bars'
+       */
+      bars: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -311,6 +383,12 @@ export interface GenerationProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OfficialEndorsement'
+       */
+      officialEndorsement: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OntologyVerificationState'
        */
       ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
@@ -329,9 +407,27 @@ export interface GenerationProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RightsStatus'
+       */
+      rightsStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Section'
+       */
+      section: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Seed'
        */
       seed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StylePresetId'
+       */
+      stylePresetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -341,9 +437,33 @@ export interface GenerationProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'SwingPercent'
+       */
+      swingPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetDeck'
+       */
+      targetDeck: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TimeSignature'
+       */
+      timeSignature: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UsesCopyrightedSamplesOrMelodies'
+       */
+      usesCopyrightedSamplesOrMelodies: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

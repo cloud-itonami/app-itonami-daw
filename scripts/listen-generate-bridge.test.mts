@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { STYLE_PRESETS } from "../osdk/style-presets.mts";
 import {
   DEFAULT_AUDIO_GEN_BIN,
   MAX_DURATION_SEC,
@@ -80,6 +81,23 @@ describe("AWAI-5008 listen-generate-bridge", () => {
     });
     assert.equal(impersonation.ok, false);
     if (!impersonation.ok) assert.equal(impersonation.code, "impersonation_cue_rejected");
+
+    for (const forbidden of ["choro acoustic", "free tempo groove", "freetempo", "birds song", "aniplex", "sony"]) {
+      const rejected = validateGenerationRequest({ ...VALID_REQUEST, stylePrompt: forbidden });
+      assert.equal(rejected.ok, false, `Expected forbidden term rejected: ${forbidden}`);
+      if (!rejected.ok) assert.equal(rejected.code, "copyright_term_rejected");
+    }
+
+    for (const preset of STYLE_PRESETS) {
+      const accepted = validateGenerationRequest({
+        ...VALID_REQUEST,
+        proposalId: `prop-${preset.presetId}`,
+        stylePrompt: preset.generationPromptTemplate,
+        bpm: preset.defaultBpm,
+        key: preset.defaultKey,
+      });
+      assert.equal(accepted.ok, true, `Preset prompt rejected for ${preset.presetId}`);
+    }
   });
 
   it("clamps duration strictly within 4..30 seconds", () => {

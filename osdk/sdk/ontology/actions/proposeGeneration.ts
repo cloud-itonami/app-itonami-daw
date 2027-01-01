@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace proposeGeneration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    bars: {
+      displayName: 'Bars';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     bpm: {
       displayName: 'Bpm';
       multiplicity: false;
@@ -95,6 +101,12 @@ export namespace proposeGeneration {
       nullable: true;
       type: 'string';
     };
+    officialEndorsement: {
+      displayName: 'OfficialEndorsement';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     ontologyVerificationState: {
       displayName: 'OntologyVerificationState';
       multiplicity: false;
@@ -113,11 +125,29 @@ export namespace proposeGeneration {
       nullable: true;
       type: 'string';
     };
+    rightsStatus: {
+      displayName: 'RightsStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    section: {
+      displayName: 'Section';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     seed: {
       displayName: 'Seed';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    stylePresetId: {
+      displayName: 'StylePresetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     stylePrompt: {
       displayName: 'StylePrompt';
@@ -125,11 +155,35 @@ export namespace proposeGeneration {
       nullable: false;
       type: 'string';
     };
+    swingPercent: {
+      displayName: 'SwingPercent';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    targetDeck: {
+      displayName: 'TargetDeck';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    timeSignature: {
+      displayName: 'TimeSignature';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    usesCopyrightedSamplesOrMelodies: {
+      displayName: 'UsesCopyrightedSamplesOrMelodies';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -143,6 +197,8 @@ export namespace proposeGeneration {
    * Creates a deterministic, artist-free generation proposal bound to a local feature snapshot.
    */
   export interface Params {
+    readonly bars?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly bpm?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
@@ -171,17 +227,33 @@ export namespace proposeGeneration {
 
     readonly musicalKey?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly officialEndorsement?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly rawAudioBytesSent: ActionParam.PrimitiveType<'integer'>;
 
     readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly rightsStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly section?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly seed: ActionParam.PrimitiveType<'integer'>;
+
+    readonly stylePresetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly stylePrompt: ActionParam.PrimitiveType<'string'>;
 
+    readonly swingPercent?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly targetDeck?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly timeSignature?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly usesCopyrightedSamplesOrMelodies?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -210,6 +282,7 @@ export namespace proposeGeneration {
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [bars]
  * @param {ActionParam.PrimitiveType<"double">} [bpm]
  * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
@@ -224,12 +297,20 @@ export namespace proposeGeneration {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} model
  * @param {ActionParam.PrimitiveType<"string">} [musicalKey]
+ * @param {ActionParam.PrimitiveType<"boolean">} [officialEndorsement]
  * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} rawAudioBytesSent
  * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [rightsStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [section]
  * @param {ActionParam.PrimitiveType<"integer">} seed
+ * @param {ActionParam.PrimitiveType<"string">} [stylePresetId]
  * @param {ActionParam.PrimitiveType<"string">} stylePrompt
+ * @param {ActionParam.PrimitiveType<"double">} [swingPercent]
+ * @param {ActionParam.PrimitiveType<"string">} [targetDeck]
+ * @param {ActionParam.PrimitiveType<"string">} [timeSignature]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [usesCopyrightedSamplesOrMelodies]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface proposeGeneration extends ActionDefinition<proposeGeneration.Signatures> {

@@ -48,7 +48,8 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "ListeningSession": "entityId",
   "AudioFeatureSnapshot": "entityId",
   "GenerationProposal": "entityId",
-  "DeckTransitionPlan": "entityId"
+  "DeckTransitionPlan": "entityId",
+  "StructuralStylePreset": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "install-plugin-package": {
@@ -89,6 +90,10 @@ export const ACTION_BINDINGS = {
   },
   "plan-deck-transition": {
     "objectType": "DeckTransitionPlan",
+    "primaryKey": "entityId"
+  },
+  "register-style-preset": {
+    "objectType": "StructuralStylePreset",
     "primaryKey": "entityId"
   }
 } as const;
