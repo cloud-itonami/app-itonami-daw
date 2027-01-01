@@ -2,8 +2,13 @@ export {
   ingestAssetSource,
   installPluginPackage,
   openWorkspaceSession,
+  planDeckTransition,
+  proposeGeneration,
+  recordAudioFeatureSnapshot,
+  registerStylePreset,
   revokePublisherTrust,
   rotateSigningKey,
+  startListeningSession,
   validateBedCoordinates,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -13,12 +18,17 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   AssetSource,
+  AudioFeatureSnapshot,
   AudioObjectBed,
+  DeckTransitionPlan,
+  GenerationProposal,
   RepositoryAnchor,
   KeyRotationRecord,
+  ListeningSession,
   SekaiShushuDomain,
   PluginPackage,
   PublisherTrustRecord,
+  StructuralStylePreset,
   WorkspaceSession,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

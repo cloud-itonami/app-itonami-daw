@@ -1,8 +1,11 @@
 (ns kami.app-daw.audio
-  (:require [kami.app-daw.core :as daw]))
+  (:require [kami.app-daw.core :as daw]
+            [kami.app-daw.listen :as listen]))
 
 (defonce runtime (atom nil))
 (defonce monitor-runtime (atom nil))
+(defonce listen-runtime (atom nil))
+(defonce dj-runtime (atom nil))
 (defonce worklet-module-url (atom nil))
 (defonce third-party-module-urls (atom {}))
 (defonce plugin-diagnostics (atom {}))
@@ -368,3 +371,438 @@
                (let [url (js/URL.createObjectURL blob) a (.createElement js/document "a")]
                  (set! (.-href a) url) (set! (.-download a) (str "kami-daw-stem-" track-id ".wav")) (.click a)
                  (js/setTimeout #(js/URL.revokeObjectURL url) 1000) (on-done))))))
+
+;; --- AWAI-5008: Local acoustic listen engine, offline synth preview & 2-deck DJ mixer ---
+
+(defn buffer->wav-blob
+  "Encode a WebAudio AudioBuffer into a 16-bit PCM WAV Blob."
+  [buffer]
+  (wav-blob buffer 1))
+
+(defn- mulberry32 [seed]
+  (let [s (atom (bit-and (or seed 1) 0xffffffff))]
+    (fn []
+      (let [t (bit-and (+ @s 0x6d2b79f5) 0xffffffff)]
+        (reset! s t)
+        (let [r1 (js/Math.imul (bit-xor t (unsigned-bit-shift-right t 15)) (bit-or t 1))
+              r2 (bit-xor r1 (+ r1 (js/Math.imul (bit-xor r1 (unsigned-bit-shift-right r1 7)) (bit-or r1 61))))]
+          (/ (unsigned-bit-shift-right (bit-xor r2 (unsigned-bit-shift-right r2 14)) 0) 4294967296.0))))))
+
+(def ^:private note->semitone
+  {"C" 0 "C#" 1 "Db" 1 "D" 2 "D#" 3 "Eb" 3 "E" 4 "F" 5
+   "F#" 6 "Gb" 6 "G" 7 "G#" 8 "Ab" 8 "A" 9 "A#" 10 "Bb" 10 "B" 11})
+
+(defn- parse-key-spec [key-label]
+  (if (and (string? key-label) (pos? (count key-label)))
+    (let [parts (.split (.trim key-label) #"\s+")
+          root (aget parts 0)
+          mode-str (if (> (.-length parts) 1) (.toLowerCase (aget parts 1)) "minor")]
+      {:semitone (get note->semitone root 9)
+       :mode (if (= mode-str "major") :major :minor)})
+    {:semitone 9 :mode :minor}))
+
+(defn- midi->hz [midi]
+  (* 440.0 (js/Math.pow 2.0 (/ (- midi 69.0) 12.0))))
+
+(defn- schedule-kick! [ctx dest start-time gain-peak]
+  (let [osc (.createOscillator ctx)
+        gain (.createGain ctx)]
+    (set! (.-type osc) "sine")
+    (.setValueAtTime (.-frequency osc) 150.0 start-time)
+    (.exponentialRampToValueAtTime (.-frequency osc) 44.0 (+ start-time 0.14))
+    (.setValueAtTime (.-gain gain) 0.0001 start-time)
+    (.linearRampToValueAtTime (.-gain gain) gain-peak (+ start-time 0.008))
+    (.exponentialRampToValueAtTime (.-gain gain) 0.0001 (+ start-time 0.24))
+    (.connect osc gain)
+    (.connect gain dest)
+    (.start osc start-time)
+    (.stop osc (+ start-time 0.26))))
+
+(defn- schedule-hat! [ctx dest noise-buffer start-time gain-peak]
+  (let [src (.createBufferSource ctx)
+        hp (.createBiquadFilter ctx)
+        gain (.createGain ctx)]
+    (set! (.-buffer src) noise-buffer)
+    (set! (.-type hp) "highpass")
+    (set! (.. hp -frequency -value) 6500.0)
+    (.setValueAtTime (.-gain gain) gain-peak start-time)
+    (.exponentialRampToValueAtTime (.-gain gain) 0.0001 (+ start-time 0.06))
+    (.connect src hp)
+    (.connect hp gain)
+    (.connect gain dest)
+    (.start src start-time)
+    (.stop src (+ start-time 0.07))))
+
+(defn- make-noise-buffer [ctx duration-sec rng]
+  (let [frames (max 1 (js/Math.ceil (* (.-sampleRate ctx) duration-sec)))
+        buf (.createBuffer ctx 1 frames (.-sampleRate ctx))
+        data (.getChannelData buf 0)]
+    (dotimes [i frames]
+      (aset data i (- (* 2.0 (rng)) 1.0)))
+    buf))
+
+(defn synthesize-room-loop!
+  "Render a deterministic 4-bar 120 BPM A-minor room loop via OfflineAudioContext
+  so Listen/DJ simulation works without hardware microphone access."
+  []
+  (let [sample-rate 44100
+        bpm 120.0
+        beat-sec (/ 60.0 bpm)
+        duration-sec (* 16.0 beat-sec)
+        ctx (js/OfflineAudioContext. 2 (js/Math.ceil (* sample-rate duration-sec)) sample-rate)
+        master (.createGain ctx)
+        rng (mulberry32 5008)
+        noise (make-noise-buffer ctx 0.08 rng)
+        bass-pattern [45 45 41 41 43 43 40 40]
+        chord-roots [57 53 55 52]]
+    (set! (.. master -gain -value) 0.42)
+    (.connect master (.-destination ctx))
+    (doseq [beat (range 16)]
+      (let [t (* beat beat-sec)]
+        (schedule-kick! ctx master t 0.55)
+        (schedule-hat! ctx master noise (+ t (* 0.5 beat-sec)) 0.14)))
+    (doseq [i (range 8)]
+      (let [t (* i 2.0 beat-sec)
+            osc (.createOscillator ctx)
+            lp (.createBiquadFilter ctx)
+            g (.createGain ctx)]
+        (set! (.-type osc) "sawtooth")
+        (set! (.. osc -frequency -value) (midi->hz (nth bass-pattern i)))
+        (set! (.-type lp) "lowpass")
+        (set! (.. lp -frequency -value) 420.0)
+        (.setValueAtTime (.-gain g) 0.0001 t)
+        (.linearRampToValueAtTime (.-gain g) 0.24 (+ t 0.02))
+        (.exponentialRampToValueAtTime (.-gain g) 0.0001 (+ t (* 1.9 beat-sec)))
+        (.connect osc lp) (.connect lp g) (.connect g master)
+        (.start osc t) (.stop osc (+ t (* 1.95 beat-sec)))))
+    (doseq [bar (range 4)]
+      (let [t (* bar 4.0 beat-sec)
+            root (nth chord-roots bar)]
+        (doseq [interval [0 3 7]]
+          (let [osc (.createOscillator ctx)
+                g (.createGain ctx)]
+            (set! (.-type osc) "triangle")
+            (set! (.. osc -frequency -value) (midi->hz (+ root interval)))
+            (.setValueAtTime (.-gain g) 0.0001 t)
+            (.linearRampToValueAtTime (.-gain g) 0.09 (+ t 0.08))
+            (.linearRampToValueAtTime (.-gain g) 0.0001 (+ t (* 3.85 beat-sec)))
+            (.connect osc g) (.connect g master)
+            (.start osc t) (.stop osc (+ t (* 3.9 beat-sec)))))))
+    (.startRendering ctx)))
+
+(defn synthesize-offline-preview!
+  "Explicit deterministic OfflineAudioContext preview (NOT MusicGen) tuned to
+  a GenerationProposal's bpm, key, energy, duration, and seed."
+  [proposal]
+  (let [sample-rate 44100
+        duration-sec (listen/clamp-duration-sec (:proposal/duration-sec proposal))
+        bpm (double (or (:proposal/bpm proposal) 112.0))
+        beat-sec (/ 60.0 (max 60.0 (min 190.0 bpm)))
+        energy (max 0.15 (min 1.0 (double (or (:proposal/energy proposal) 0.5))))
+        seed (or (:proposal/seed proposal) 1)
+        rng (mulberry32 seed)
+        {:keys [semitone mode]} (parse-key-spec (:proposal/key proposal))
+        root-midi (+ 48 semitone)
+        triad (if (= mode :major) [0 4 7 11] [0 3 7 10])
+        ctx (js/OfflineAudioContext. 2 (js/Math.ceil (* sample-rate duration-sec)) sample-rate)
+        master (.createGain ctx)
+        pad-filter (.createBiquadFilter ctx)
+        noise (make-noise-buffer ctx 0.08 rng)
+        beats (js/Math.floor (/ duration-sec beat-sec))]
+    (.setValueAtTime (.-gain master) 0.0001 0.0)
+    (.linearRampToValueAtTime (.-gain master) (+ 0.25 (* 0.3 energy)) 0.02)
+    (.setValueAtTime (.-gain master) (+ 0.25 (* 0.3 energy)) (max 0.03 (- duration-sec 0.04)))
+    (.linearRampToValueAtTime (.-gain master) 0.0001 duration-sec)
+    (set! (.-type pad-filter) "lowpass")
+    (set! (.. pad-filter -frequency -value) (+ 700.0 (* 2200.0 energy)))
+    (.connect pad-filter master)
+    (.connect master (.-destination ctx))
+    ;; Pulse + optional hat scaled by energy
+    (doseq [b (range beats)]
+      (let [t (* b beat-sec)]
+        (when (< (+ t 0.26) duration-sec)
+          (schedule-kick! ctx master t (* 0.45 energy)))
+        (when (and (>= energy 0.35) (< (+ t (* 0.5 beat-sec) 0.07) duration-sec))
+          (schedule-hat! ctx master noise (+ t (* 0.5 beat-sec)) (* 0.14 energy)))))
+    ;; Warm bassline
+    (let [bass-steps (max 1 (js/Math.ceil (/ duration-sec (* 2.0 beat-sec))))]
+      (doseq [i (range bass-steps)]
+        (let [t (* i 2.0 beat-sec)
+              degree (if (zero? (mod i 4)) 0 (if (< (rng) 0.5) (nth triad 2) -5))
+              osc (.createOscillator ctx)
+              lp (.createBiquadFilter ctx)
+              g (.createGain ctx)
+              stop-t (min duration-sec (+ t (* 1.9 beat-sec)))]
+          (when (< (+ t 0.05) stop-t)
+            (set! (.-type osc) "triangle")
+            (set! (.. osc -frequency -value) (midi->hz (+ root-midi -12 degree)))
+            (set! (.-type lp) "lowpass")
+            (set! (.. lp -frequency -value) (+ 260.0 (* 260.0 energy)))
+            (.setValueAtTime (.-gain g) 0.0001 t)
+            (.linearRampToValueAtTime (.-gain g) (* 0.26 energy) (+ t 0.03))
+            (.exponentialRampToValueAtTime (.-gain g) 0.0001 stop-t)
+            (.connect osc lp) (.connect lp g) (.connect g master)
+            (.start osc t) (.stop osc stop-t)))))
+    ;; Atmospheric chord pad
+    (let [chord-len (* 4.0 beat-sec)
+          chords (max 1 (js/Math.ceil (/ duration-sec chord-len)))]
+      (doseq [c (range chords)]
+        (let [t (* c chord-len)
+              shift (case (mod c 4) 0 0 1 -4 2 -2 -5)
+              stop-t (min duration-sec (+ t chord-len))]
+          (when (< (+ t 0.1) stop-t)
+            (doseq [iv triad]
+              (let [osc (.createOscillator ctx)
+                    g (.createGain ctx)
+                    detune (* 8.0 (- (rng) 0.5))]
+                (set! (.-type osc) (if (< (rng) 0.5) "sine" "triangle"))
+                (set! (.. osc -frequency -value) (midi->hz (+ root-midi shift iv)))
+                (set! (.. osc -detune -value) detune)
+                (.setValueAtTime (.-gain g) 0.0001 t)
+                (.linearRampToValueAtTime (.-gain g) (+ 0.05 (* 0.06 energy)) (min stop-t (+ t 0.35)))
+                (.linearRampToValueAtTime (.-gain g) 0.0001 stop-t)
+                (.connect osc g) (.connect g pad-filter)
+                (.start osc t) (.stop osc stop-t)))))))
+    (-> (.startRendering ctx)
+        (.then (fn [buffer]
+                 {:buffer buffer
+                  :wav-blob (wav-blob buffer 1)
+                  :source :offline-synth-preview
+                  :label "OFFLINE SYNTH PREVIEW — not MusicGen"})))))
+
+(defn- safe-disconnect! [node]
+  (when node
+    (try (.disconnect node) (catch :default _ nil))))
+
+(defn- safe-stop-source! [src]
+  (when src
+    (try (.stop src) (catch :default _ nil))
+    (safe-disconnect! src)))
+
+(defn- safe-close-context! [ctx]
+  (when ctx
+    (try (.close ctx) (catch :default _ nil))))
+
+(defn stop-dj-deck-b! []
+  (when-let [dj @dj-runtime]
+    (safe-stop-source! (:deck-b-source dj))
+    (swap! dj-runtime assoc :deck-b-source nil)))
+
+(defn stop-dj-all! []
+  (when-let [dj @dj-runtime]
+    (safe-stop-source! (:deck-a-source dj))
+    (safe-stop-source! (:deck-b-source dj))
+    (doseq [node [(:deck-a-gain dj) (:deck-b-gain dj) (:dj-filter dj)]]
+      (safe-disconnect! node))
+    (when (:owns-context? dj)
+      (safe-close-context! (:context dj))))
+  (reset! dj-runtime nil))
+
+(defn stop-listening! []
+  (when-let [{:keys [context stream source analyser]} @listen-runtime]
+    (safe-stop-source! source)
+    (safe-disconnect! analyser)
+    (when stream
+      (doseq [media-track (array-seq (.getTracks stream))]
+        (try (.stop media-track) (catch :default _ nil))))
+    (stop-dj-all!)
+    (safe-close-context! context))
+  (reset! listen-runtime nil))
+
+(defn ensure-dj-graph! [crossfade cutoff-hz]
+  (if-let [existing @dj-runtime]
+    existing
+    (let [ctx (audio-context)
+          deck-a-gain (.createGain ctx)
+          deck-b-gain (.createGain ctx)
+          dj-filter (.createBiquadFilter ctx)
+          {:keys [deck-a deck-b]} (listen/equal-power-gains (or crossfade 0.0))
+          cutoff (max 120.0 (min 18000.0 (double (or cutoff-hz 18000.0))))
+          graph {:context ctx
+                 :owns-context? true
+                 :deck-a-source nil
+                 :deck-b-source nil
+                 :deck-a-gain deck-a-gain
+                 :deck-b-gain deck-b-gain
+                 :dj-filter dj-filter}]
+      (set! (.-type dj-filter) "lowpass")
+      (set! (.. dj-filter -frequency -value) cutoff)
+      (set! (.. deck-a-gain -gain -value) deck-a)
+      (set! (.. deck-b-gain -gain -value) deck-b)
+      (.connect deck-a-gain dj-filter)
+      (.connect deck-b-gain dj-filter)
+      (.connect dj-filter (.-destination ctx))
+      (.resume ctx)
+      (reset! dj-runtime graph)
+      graph)))
+
+(defn set-dj-crossfade! [x]
+  (when-let [{:keys [context deck-a-gain deck-b-gain]} @dj-runtime]
+    (let [{:keys [deck-a deck-b]} (listen/equal-power-gains x)
+          now (.-currentTime context)]
+      (.setTargetAtTime (.-gain deck-a-gain) deck-a now 0.03)
+      (.setTargetAtTime (.-gain deck-b-gain) deck-b now 0.03))))
+
+(defn set-dj-filter-cutoff! [hz]
+  (when-let [{:keys [context dj-filter]} @dj-runtime]
+    (let [cutoff (max 120.0 (min 18000.0 (double (or hz 18000.0))))]
+      (.setTargetAtTime (.-frequency dj-filter) cutoff (.-currentTime context) 0.03))))
+
+(defn set-dj-deck-b-rate! [rate]
+  (when-let [src (:deck-b-source @dj-runtime)]
+    (let [clamped (max listen/min-playback-rate (min listen/max-playback-rate (double (or rate 1.0))))]
+      (set! (.. src -playbackRate -value) clamped))))
+
+(defn set-dj-deck-b-loop! [loop?]
+  (when-let [src (:deck-b-source @dj-runtime)]
+    (set! (.-loop src) (boolean loop?))))
+
+(defn decode-array-buffer!
+  "Decode an ArrayBuffer (e.g. from the consented loopback bridge) into an
+  AudioBuffer and close the temporary decode AudioContext."
+  [array-buffer]
+  (let [ctx (audio-context)]
+    (-> (.decodeAudioData ctx array-buffer)
+        (.then (fn [buffer] (safe-close-context! ctx) buffer))
+        (.catch (fn [error] (safe-close-context! ctx) (throw error))))))
+
+(defn start-dj-deck-b! [buffer {:keys [playback-rate loop? crossfade cutoff-hz]}]
+  (let [{:keys [context deck-b-gain]} (ensure-dj-graph! crossfade cutoff-hz)]
+    (stop-dj-deck-b!)
+    (let [src (.createBufferSource context)
+          rate (max listen/min-playback-rate (min listen/max-playback-rate (double (or playback-rate 1.0))))]
+      (set! (.-buffer src) buffer)
+      (set! (.-loop src) (boolean loop?))
+      (set! (.. src -playbackRate -value) rate)
+      (.connect src deck-b-gain)
+      (set-dj-crossfade! crossfade)
+      (set-dj-filter-cutoff! cutoff-hz)
+      (.resume context)
+      (.start src 0)
+      (swap! dj-runtime assoc :deck-b-source src)
+      src)))
+
+(defn- start-buffer-listening! [buffer crossfade cutoff-hz mode]
+  (stop-dj-all!)
+  (let [ctx (audio-context)
+        analyser (.createAnalyser ctx)
+        deck-a-gain (.createGain ctx)
+        deck-b-gain (.createGain ctx)
+        dj-filter (.createBiquadFilter ctx)
+        source (.createBufferSource ctx)
+        {:keys [deck-a deck-b]} (listen/equal-power-gains (or crossfade 0.0))
+        cutoff (max 120.0 (min 18000.0 (double (or cutoff-hz 18000.0))))]
+    (set! (.-fftSize analyser) 2048)
+    (set! (.-smoothingTimeConstant analyser) 0.75)
+    (set! (.-type dj-filter) "lowpass")
+    (set! (.. dj-filter -frequency -value) cutoff)
+    (set! (.. deck-a-gain -gain -value) deck-a)
+    (set! (.. deck-b-gain -gain -value) deck-b)
+    (set! (.-buffer source) buffer)
+    (set! (.-loop source) true)
+    (.connect source analyser)
+    (.connect source deck-a-gain)
+    (.connect deck-a-gain dj-filter)
+    (.connect deck-b-gain dj-filter)
+    (.connect dj-filter (.-destination ctx))
+    (.start source 0)
+    (.resume ctx)
+    (reset! dj-runtime {:context ctx
+                        :owns-context? false
+                        :deck-a-source source
+                        :deck-b-source nil
+                        :deck-a-gain deck-a-gain
+                        :deck-b-gain deck-b-gain
+                        :dj-filter dj-filter})
+    (reset! listen-runtime {:context ctx
+                            :stream nil
+                            :source source
+                            :analyser analyser
+                            :mode mode
+                            :started-at (.now js/performance)})
+    {:mode mode :sample-rate (.-sampleRate ctx) :fft-size (.-fftSize analyser)}))
+
+(defn start-listening!
+  "Start strictly local WebAudio feature extraction (rawAudioBytesSent = 0).
+  Supports :microphone (never routed to destination to avoid feedback),
+  :room-loop (synthetic deterministic loop), and :imported-track."
+  [{:keys [mode buffer crossfade cutoff-hz]}]
+  (stop-listening!)
+  (case mode
+    :microphone
+    (if-let [md (.-mediaDevices js/navigator)]
+      (-> (.getUserMedia md #js {:audio true})
+          (.then (fn [stream]
+                   (try
+                     (let [ctx (audio-context)
+                           analyser (.createAnalyser ctx)
+                           source (.createMediaStreamSource ctx stream)]
+                       (set! (.-fftSize analyser) 2048)
+                       (set! (.-smoothingTimeConstant analyser) 0.75)
+                       (.connect source analyser)
+                       (.resume ctx)
+                       (reset! listen-runtime {:context ctx
+                                               :stream stream
+                                               :source source
+                                               :analyser analyser
+                                               :mode :microphone
+                                               :started-at (.now js/performance)})
+                       {:mode :microphone :sample-rate (.-sampleRate ctx) :fft-size (.-fftSize analyser)})
+                     (catch :default error
+                       (doseq [media-track (array-seq (.getTracks stream))]
+                         (try (.stop media-track) (catch :default _ nil)))
+                       (throw error))))))
+      (js/Promise.reject (js/Error. "Microphone capture unavailable in this browser")))
+
+    :imported-track
+    (if buffer
+      (js/Promise.resolve (start-buffer-listening! buffer crossfade cutoff-hz :imported-track))
+      (js/Promise.reject (js/Error. "Import an audio track first or switch to Room Loop")))
+
+    ;; default: :room-loop
+    (-> (synthesize-room-loop!)
+        (.then #(start-buffer-listening! % crossfade cutoff-hz :room-loop)))))
+
+(defn sample-listen-frame!
+  "Read one local AnalyserNode frame and return derived AudioFeatureSnapshot +
+  transition alert. Zero raw audio samples are stored or transmitted."
+  [tracker-state]
+  (when-let [{:keys [context analyser mode]} @listen-runtime]
+    (let [fft-size (.-fftSize analyser)
+          time-buf (js/Float32Array. fft-size)
+          freq-buf (js/Uint8Array. (.-frequencyBinCount analyser))
+          _ (.getFloatTimeDomainData analyser time-buf)
+          _ (.getByteFrequencyData analyser freq-buf)
+          rms (listen/rms-linear (array-seq time-buf))
+          mags (mapv #(/ % 255.0) (array-seq freq-buf))
+          spec (listen/spectral-features mags (.-sampleRate context) fft-size)
+          now-sec (/ (.now js/performance) 1000.0)
+          prev-rms (double (or (:prev-rms tracker-state) 0.0))
+          prev-onset (double (or (:last-onset-sec tracker-state) -1.0))
+          delta (- rms prev-rms)
+          is-onset? (and (> rms 0.035)
+                         (> delta 0.02)
+                         (>= (- now-sec prev-onset) 0.25))
+          cutoff-sec (- now-sec 12.0)
+          kept-onsets (->> (or (:onsets tracker-state) [])
+                           (filter #(>= % cutoff-sec))
+                           vec)
+          onsets (if is-onset? (conj kept-onsets now-sec) kept-onsets)
+          snap (listen/build-feature-snapshot
+                {:rms-linear rms
+                 :spectral-centroid-hz (:feature/spectral-centroid-hz spec)
+                 :band-low (:feature/band-low spec)
+                 :band-mid (:feature/band-mid spec)
+                 :band-high (:feature/band-high spec)
+                 :chroma (:feature/chroma spec)
+                 :onset-times-sec onsets
+                 :window-sec 12.0
+                 :source-mode mode
+                 :observed-at (.toISOString (js/Date.))})
+          transition (listen/detect-transition (:prev-snapshot tracker-state) snap)]
+      {:snapshot snap
+       :transition transition
+       :tracker {:prev-rms rms
+                 :last-onset-sec (if is-onset? now-sec prev-onset)
+                 :onsets onsets
+                 :prev-snapshot snap}})))

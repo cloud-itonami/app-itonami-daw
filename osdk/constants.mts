@@ -44,7 +44,12 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "PublisherTrustRecord": "entityId",
   "KeyRotationRecord": "entityId",
   "WorkspaceSession": "entityId",
-  "AssetSource": "entityId"
+  "AssetSource": "entityId",
+  "ListeningSession": "entityId",
+  "AudioFeatureSnapshot": "entityId",
+  "GenerationProposal": "entityId",
+  "DeckTransitionPlan": "entityId",
+  "StructuralStylePreset": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "install-plugin-package": {
@@ -69,6 +74,26 @@ export const ACTION_BINDINGS = {
   },
   "ingest-asset-source": {
     "objectType": "AssetSource",
+    "primaryKey": "entityId"
+  },
+  "start-listening-session": {
+    "objectType": "ListeningSession",
+    "primaryKey": "entityId"
+  },
+  "record-audio-feature-snapshot": {
+    "objectType": "AudioFeatureSnapshot",
+    "primaryKey": "entityId"
+  },
+  "propose-generation": {
+    "objectType": "GenerationProposal",
+    "primaryKey": "entityId"
+  },
+  "plan-deck-transition": {
+    "objectType": "DeckTransitionPlan",
+    "primaryKey": "entityId"
+  },
+  "register-style-preset": {
+    "objectType": "StructuralStylePreset",
     "primaryKey": "entityId"
   }
 } as const;

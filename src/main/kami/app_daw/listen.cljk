@@ -1,0 +1,541 @@
+(ns kami.app-daw.listen
+  "Pure, portable acoustic feature aggregation, transition detection,
+  Green-Cross-safe generation proposal planning, and 2-deck DJ crossfade math
+  for KAMI DAW (AWAI-5008). Zero I/O, zero browser dependencies, raw audio
+  never leaves the host (`rawAudioBytesSent = 0`)."
+  (:require [kotoba.lang.text :as str]
+            [kami.app-daw.core :as daw]))
+
+(def egress-modes #{:egress-off :loopback-bridge})
+(def default-model "musicgen-small")
+(def min-duration-sec 4)
+(def max-duration-sec 30)
+(def default-duration-sec 8)
+(def max-prompt-length 280)
+(def min-playback-rate 0.75)
+(def max-playback-rate 1.35)
+(def min-bpm 60.0)
+(def max-bpm 190.0)
+(def bpm-confidence-threshold 0.45)
+(def key-confidence-threshold 0.25)
+(def reserved-yataverse-port 8788)
+(def dbfs-floor -96.0)
+(def silence-dbfs -60.0)
+
+(def pitch-classes
+  ["C" "C#" "D" "D#" "E" "F" "F#" "G" "G#" "A" "A#" "B"])
+
+;; Krumhansl-Schmuckler tonal key profiles (heuristic correlation only).
+(def major-profile
+  [6.35 2.23 3.48 2.33 4.38 4.09 2.52 5.19 2.39 3.66 2.29 2.88])
+
+(def minor-profile
+  [6.33 2.68 3.52 5.38 2.60 3.53 2.54 4.75 3.98 2.69 3.34 3.17])
+
+(def default-neutral-prompt
+  "warm atmospheric instrumental texture, seamless complementary DJ transition stem, clean mixable loop")
+
+(defn- m-pi [] #?(:clj Math/PI :cljs js/Math.PI))
+(defn- m-sqrt [x] #?(:clj (Math/sqrt (double x)) :cljs (js/Math.sqrt x)))
+(defn- m-log [x] #?(:clj (Math/log (double x)) :cljs (js/Math.log x)))
+(defn- m-cos [x] #?(:clj (Math/cos (double x)) :cljs (js/Math.cos x)))
+(defn- m-sin [x] #?(:clj (Math/sin (double x)) :cljs (js/Math.sin x)))
+(defn- m-abs [x] #?(:clj (Math/abs (double x)) :cljs (js/Math.abs x)))
+(defn- m-round [x] #?(:clj (Math/round (double x)) :cljs (js/Math.round x)))
+
+(defn- log2 [x] (/ (m-log x) (m-log 2.0)))
+(defn- log10 [x] (/ (m-log x) (m-log 10.0)))
+
+(defn- clamp [x lo hi]
+  (max lo (min hi x)))
+
+(defn- round-1 [x]
+  (/ (m-round (* x 10.0)) 10.0))
+
+(defn- round-3 [x]
+  (/ (m-round (* x 1000.0)) 1000.0))
+
+(defn rms-linear
+  "Compute linear RMS amplitude for a sequence of PCM samples in [-1, 1]."
+  [samples]
+  (let [n (count samples)]
+    (if (zero? n)
+      0.0
+      (let [sum-sq (reduce (fn [acc s]
+                             (let [v (double s)]
+                               (+ acc (* v v))))
+                           0.0
+                           samples)]
+        (m-sqrt (/ sum-sq n))))))
+
+(defn rms->dbfs
+  "Convert linear RMS amplitude to dBFS, clamped at -96.0 dBFS."
+  [rms]
+  (if (and (number? rms) (pos? rms))
+    (max dbfs-floor (* 20.0 (log10 rms)))
+    dbfs-floor))
+
+(defn- rotate-profile [profile shift]
+  (let [n (count profile)]
+    (mapv (fn [i] (nth profile (mod (- i shift) n))) (range n))))
+
+(defn- pearson-correlation [xs ys]
+  (let [n (count xs)]
+    (if (or (zero? n) (not= n (count ys)))
+      0.0
+      (let [mx (/ (reduce + 0.0 xs) n)
+            my (/ (reduce + 0.0 ys) n)
+            num (reduce + 0.0 (map (fn [x y] (* (- x mx) (- y my))) xs ys))
+            dx (reduce + 0.0 (map (fn [x] (let [d (- x mx)] (* d d))) xs))
+            dy (reduce + 0.0 (map (fn [y] (let [d (- y my)] (* d d))) ys))
+            den (m-sqrt (* dx dy))]
+        (if (pos? den) (/ num den) 0.0)))))
+
+(defn spectral-features
+  "Compute spectral centroid (Hz), normalized low/mid/high band energy ratios,
+  and normalized 12-bin chroma vector from FFT magnitude bins."
+  [magnitudes sample-rate fft-size]
+  (let [bins (count magnitudes)
+        sr (if (and (number? sample-rate) (pos? sample-rate)) (double sample-rate) 44100.0)
+        nfft (if (and (number? fft-size) (pos? fft-size)) (double fft-size) (* 2.0 (max 1 bins)))
+        bin-hz (/ sr nfft)]
+    (if (zero? bins)
+      {:feature/spectral-centroid-hz 0.0
+       :feature/band-low 0.0
+       :feature/band-mid 0.0
+       :feature/band-high 0.0
+       :feature/chroma (vec (repeat 12 0.0))}
+      (loop [i 0
+             mag-sum 0.0
+             weighted-sum 0.0
+             low 0.0
+             mid 0.0
+             high 0.0
+             chroma (vec (repeat 12 0.0))]
+        (if (>= i bins)
+          (let [band-total (+ low mid high)
+                chroma-total (reduce + 0.0 chroma)
+                centroid (if (pos? mag-sum) (/ weighted-sum mag-sum) 0.0)]
+            {:feature/spectral-centroid-hz (round-1 centroid)
+             :feature/band-low (if (pos? band-total) (round-3 (/ low band-total)) 0.0)
+             :feature/band-mid (if (pos? band-total) (round-3 (/ mid band-total)) 0.0)
+             :feature/band-high (if (pos? band-total) (round-3 (/ high band-total)) 0.0)
+             :feature/chroma (if (pos? chroma-total)
+                               (mapv #(round-3 (/ % chroma-total)) chroma)
+                               (vec (repeat 12 0.0)))})
+          (let [raw (nth magnitudes i)
+                mag (if (and (number? raw) (pos? raw)) (double raw) 0.0)
+                freq (* i bin-hz)
+                energy (* mag mag)
+                low' (if (and (>= freq 20.0) (< freq 250.0)) (+ low energy) low)
+                mid' (if (and (>= freq 250.0) (< freq 2000.0)) (+ mid energy) mid)
+                high' (if (>= freq 2000.0) (+ high energy) high)
+                chroma' (if (and (pos? mag) (>= freq 65.0) (<= freq 2093.0))
+                          (let [midi (m-round (+ 69.0 (* 12.0 (log2 (/ freq 440.0)))))
+                                pc (mod midi 12)]
+                            (update chroma pc + energy))
+                          chroma)]
+            (recur (inc i)
+                   (+ mag-sum mag)
+                   (+ weighted-sum (* freq mag))
+                   low'
+                   mid'
+                   high'
+                   chroma')))))))
+
+(defn estimate-key
+  "Heuristic 12-bin chroma correlation against Krumhansl-Schmuckler major/minor
+  profiles. Returns :unmeasured with nil label when energy is absent or
+  confidence is below threshold."
+  [chroma]
+  (let [vec12 (vec (take 12 (concat (or chroma []) (repeat 12 0.0))))
+        total (reduce + 0.0 vec12)]
+    (if (<= total 0.0)
+      {:key/label nil
+       :key/root nil
+       :key/mode nil
+       :key/confidence 0.0
+       :key/epistemic-status :unmeasured}
+      (let [candidates (for [shift (range 12)
+                             [mode profile] [[:major major-profile] [:minor minor-profile]]]
+                         (let [score (pearson-correlation vec12 (rotate-profile profile shift))]
+                           {:root (nth pitch-classes shift)
+                            :mode mode
+                            :score score}))
+            best (apply max-key :score candidates)
+            conf (round-3 (clamp (:score best) 0.0 1.0))]
+        (if (< conf key-confidence-threshold)
+          {:key/label nil
+           :key/root nil
+           :key/mode nil
+           :key/confidence conf
+           :key/epistemic-status :unmeasured}
+          {:key/label (str (:root best) " " (name (:mode best)))
+           :key/root (:root best)
+           :key/mode (:mode best)
+           :key/confidence conf
+           :key/epistemic-status :hypothesis})))))
+
+(defn- fold-bpm [bpm]
+  (loop [b (double bpm) steps 0]
+    (cond
+      (or (<= b 0.0) (>= steps 8)) nil
+      (< b 70.0) (recur (* b 2.0) (inc steps))
+      (> b 175.0) (recur (/ b 2.0) (inc steps))
+      :else b)))
+
+(defn estimate-bpm
+  "Estimate BPM and confidence from monotonically ordered onset timestamps (sec).
+  Requires >= 4 onsets and cluster regularity confidence >= 0.45. Leaves BPM
+  as nil with :unmeasured status when confidence is insufficient."
+  [onset-times-sec]
+  (let [times (->> (or onset-times-sec [])
+                   (filter #(and (number? %) (>= % 0.0)))
+                   sort
+                   vec)]
+    (if (< (count times) 4)
+      {:bpm/value nil
+       :bpm/confidence 0.0
+       :bpm/epistemic-status :unmeasured}
+      (let [bpms (->> (for [i (range (count times))
+                            hop [1 2]
+                            :let [j (+ i hop)]
+                            :when (< j (count times))
+                            :let [dt (- (double (nth times j)) (double (nth times i)))]
+                            :when (and (>= dt 0.18) (<= dt 2.5))
+                            :let [folded (fold-bpm (/ 60.0 dt))]
+                            :when folded]
+                        folded)
+                      vec)
+            total (count bpms)]
+        (if (< total 3)
+          {:bpm/value nil
+           :bpm/confidence 0.0
+           :bpm/epistemic-status :unmeasured}
+          (let [clusters (map (fn [center]
+                                (let [members (filter #(<= (m-abs (- % center)) 2.5) bpms)]
+                                  {:center center
+                                   :members members
+                                   :count (count members)}))
+                              bpms)
+                best (apply max-key :count clusters)
+                members (:members best)
+                support (/ (double (:count best)) total)
+                mean (/ (reduce + 0.0 members) (count members))
+                avg-dev (/ (reduce + 0.0 (map #(m-abs (- % mean)) members)) (count members))
+                tightness (clamp (- 1.0 (/ avg-dev 5.0)) 0.0 1.0)
+                conf (round-3 (clamp (* support tightness) 0.0 1.0))
+                rounded (round-1 mean)]
+            (if (or (< conf bpm-confidence-threshold)
+                    (< rounded min-bpm)
+                    (> rounded max-bpm))
+              {:bpm/value nil
+               :bpm/confidence conf
+               :bpm/epistemic-status :unmeasured}
+              {:bpm/value rounded
+               :bpm/confidence conf
+               :bpm/epistemic-status :hypothesis})))))))
+
+(defn onset-density
+  "Compute transient onset density (onsets per second) over the analysis window."
+  [onset-times-sec window-sec]
+  (if (and (number? window-sec) (pos? window-sec))
+    (round-3 (/ (double (count (or onset-times-sec []))) (double window-sec)))
+    0.0))
+
+(defn build-feature-snapshot
+  "Construct an AudioFeatureSnapshot EDN record from local acoustic measurements.
+  Never includes raw audio samples; raw-audio-bytes-sent is strictly 0."
+  [{:keys [rms-linear spectral-centroid-hz band-low band-mid band-high chroma
+           onset-times-sec window-sec source-mode observed-at]
+    :or {rms-linear 0.0
+         spectral-centroid-hz 0.0
+         band-low 0.0
+         band-mid 0.0
+         band-high 0.0
+         window-sec 8.0
+         source-mode :room-loop}}]
+  (let [lin (round-3 (clamp (double (or rms-linear 0.0)) 0.0 1.0))
+        dbfs (round-1 (rms->dbfs lin))
+        chroma-vec (vec (take 12 (concat (or chroma []) (repeat 12 0.0))))
+        bpm-est (estimate-bpm onset-times-sec)
+        key-est (estimate-key chroma-vec)
+        density (onset-density onset-times-sec window-sec)]
+    {:snapshot/rms-linear lin
+     :snapshot/rms-dbfs dbfs
+     :snapshot/spectral-centroid-hz (round-1 (max 0.0 (double (or spectral-centroid-hz 0.0))))
+     :snapshot/bands {:low (round-3 (clamp (double (or band-low 0.0)) 0.0 1.0))
+                      :mid (round-3 (clamp (double (or band-mid 0.0)) 0.0 1.0))
+                      :high (round-3 (clamp (double (or band-high 0.0)) 0.0 1.0))}
+     :snapshot/onset-density density
+     :snapshot/bpm (:bpm/value bpm-est)
+     :snapshot/bpm-confidence (:bpm/confidence bpm-est)
+     :snapshot/bpm-status (:bpm/epistemic-status bpm-est)
+     :snapshot/key (:key/label key-est)
+     :snapshot/key-confidence (:key/confidence key-est)
+     :snapshot/key-status (:key/epistemic-status key-est)
+     :snapshot/chroma chroma-vec
+     :snapshot/source-mode source-mode
+     :snapshot/observed-at observed-at
+     :snapshot/raw-audio-bytes-sent 0}))
+
+(defn detect-transition
+  "Detect significant energy or spectral centroid transitions between consecutive
+  feature snapshots. Ignores silence-to-silence frames (both <= -60 dBFS)."
+  ([prev-snapshot curr-snapshot]
+   (detect-transition prev-snapshot curr-snapshot {}))
+  ([prev-snapshot curr-snapshot {:keys [rms-db-threshold centroid-ratio-threshold centroid-min-hz]
+                                 :or {rms-db-threshold 6.0
+                                      centroid-ratio-threshold 0.35
+                                      centroid-min-hz 250.0}}]
+   (if (or (nil? prev-snapshot) (nil? curr-snapshot))
+     {:transition/detected? false
+      :transition/reasons []
+      :transition/rms-delta-db 0.0
+      :transition/centroid-delta-hz 0.0
+      :transition/severity :none}
+     (let [prev-db (double (or (:snapshot/rms-dbfs prev-snapshot) dbfs-floor))
+           curr-db (double (or (:snapshot/rms-dbfs curr-snapshot) dbfs-floor))
+           prev-c (double (or (:snapshot/spectral-centroid-hz prev-snapshot) 0.0))
+           curr-c (double (or (:snapshot/spectral-centroid-hz curr-snapshot) 0.0))
+           both-silent? (and (<= prev-db silence-dbfs) (<= curr-db silence-dbfs))
+           rms-delta (round-1 (- curr-db prev-db))
+           centroid-delta (round-1 (- curr-c prev-c))
+           centroid-ratio (if (pos? (max prev-c 1.0))
+                            (/ (m-abs centroid-delta) (max prev-c 1.0))
+                            0.0)
+           energy-shift? (and (not both-silent?) (>= (m-abs rms-delta) rms-db-threshold))
+           centroid-shift? (and (not both-silent?)
+                                (>= (m-abs centroid-delta) centroid-min-hz)
+                                (>= centroid-ratio centroid-ratio-threshold))
+           reasons (cond-> []
+                     energy-shift? (conj (if (pos? rms-delta) :energy-rise :energy-drop))
+                     centroid-shift? (conj (if (pos? centroid-delta) :brightness-rise :brightness-drop)))
+           detected? (boolean (seq reasons))
+           severity (cond
+                      (not detected?) :none
+                      (or (>= (count reasons) 2)
+                          (>= (m-abs rms-delta) (* 2.0 rms-db-threshold))
+                          (>= centroid-ratio (* 2.0 centroid-ratio-threshold))) :major
+                      :else :moderate)]
+       {:transition/detected? detected?
+        :transition/reasons reasons
+        :transition/rms-delta-db rms-delta
+        :transition/centroid-delta-hz centroid-delta
+        :transition/severity severity}))))
+
+(defn clamp-duration-sec
+  "Clamp generation duration to an integer within [4, 30] seconds."
+  [sec]
+  (let [v (if (number? sec) (double sec) (double default-duration-sec))]
+    (int (clamp (m-round v) min-duration-sec max-duration-sec))))
+
+(defn deterministic-seed
+  "Compute a deterministic positive integer seed in [1, 2147483646] from a
+  quantized snapshot signature. Identical on JVM Clojure and ClojureScript."
+  [snapshot]
+  (let [rms-q (m-round (* 20.0 (double (or (:snapshot/rms-linear snapshot) 0.0))))
+        centroid-q (m-round (/ (double (or (:snapshot/spectral-centroid-hz snapshot) 0.0)) 100.0))
+        onset-q (m-round (* 4.0 (double (or (:snapshot/onset-density snapshot) 0.0))))
+        bpm-q (if-let [b (:snapshot/bpm snapshot)] (str (m-round b)) "unmeasured")
+        key-q (or (:snapshot/key snapshot) "unmeasured")
+        sig (str bpm-q "|" key-q "|" rms-q "|" centroid-q "|" onset-q)
+        h (reduce (fn [acc cp] (mod (+ (* acc 33) cp) 2147483646))
+                  5381
+                  (str/codepoints sig))]
+    (inc h)))
+
+(defn contains-impersonation-cue?
+  "Return true when text contains artist impersonation cues."
+  [text]
+  (let [s (str/lower (or text ""))]
+    (boolean (or (str/includes? s "in the style of")
+                 (str/includes? s "sounds like")
+                 (str/includes? s "sound like")
+                 (str/includes? s "impersonat")
+                 (str/includes? s "voice of")
+                 (str/re-find #"style of [a-z0-9]" s)))))
+
+(defn sanitize-style-prompt
+  "Strip control characters, collapse whitespace, drop artist impersonation
+  prompts, and truncate to <= 280 chars."
+  [text]
+  (let [raw (str (or text ""))
+        stripped (->> (str/codepoints raw)
+                      (map (fn [cp] (if (or (< cp 32) (= cp 127)) 32 cp)))
+                      str/from-codepoints)
+        collapsed (str/trim (str/replace stripped #"\s+" " "))]
+    (cond
+      (str/blank? collapsed) default-neutral-prompt
+      (contains-impersonation-cue? collapsed) default-neutral-prompt
+      (> (count collapsed) max-prompt-length) (str/trim (subs collapsed 0 max-prompt-length))
+      :else collapsed)))
+
+(defn build-style-prompt
+  "Build an artist-free, deterministic instrumental generation prompt from an
+  AudioFeatureSnapshot."
+  [snapshot]
+  (let [rms (double (or (:snapshot/rms-linear snapshot) 0.0))
+        centroid (double (or (:snapshot/spectral-centroid-hz snapshot) 0.0))
+        bands (:snapshot/bands snapshot)
+        low (double (or (:low bands) 0.0))
+        high (double (or (:high bands) 0.0))
+        onset (double (or (:snapshot/onset-density snapshot) 0.0))
+        bpm (:snapshot/bpm snapshot)
+        musical-key (:snapshot/key snapshot)
+        energy-desc (cond
+                      (< rms 0.08) "gentle ambient"
+                      (< rms 0.22) "steady mid-energy"
+                      :else "driving high-energy")
+        tone-desc (cond
+                    (<= centroid 0.0) "balanced"
+                    (< centroid 900.0) "warm deep"
+                    (< centroid 2400.0) "clear atmospheric"
+                    :else "crisp airy")
+        band-desc (cond
+                    (>= low 0.55) "sub-bass foundation"
+                    (>= high 0.40) "shimmering upper harmonics"
+                    :else "rich midrange pad and pulse")
+        groove-desc (cond
+                      (< onset 1.0) "minimal percussion"
+                      (< onset 3.0) "relaxed rhythmic pocket"
+                      :else "syncopated percussive groove")
+        tempo-desc (if bpm (str (round-1 bpm) " BPM") "free-flowing unmeasured tempo")
+        key-desc (if musical-key musical-key "harmonically open modal texture")]
+    (sanitize-style-prompt
+     (str energy-desc ", " tone-desc " " band-desc ", " groove-desc ", "
+          tempo-desc ", " key-desc
+          ", seamless complementary DJ transition stem, instrumental, clean mixable loop"))))
+
+(defn propose-generation
+  "Map an AudioFeatureSnapshot into a GenerationProposal EDN record.
+  Preserves nil/:unmeasured BPM and key, defaults to :egress-off, and enforces
+  raw-audio-bytes-sent = 0."
+  ([snapshot] (propose-generation snapshot {}))
+  ([snapshot {:keys [duration-sec egress-mode model seed style-prompt proposal-id]
+              :or {duration-sec default-duration-sec
+                   egress-mode :egress-off
+                   model default-model}}]
+   (let [bpm (:snapshot/bpm snapshot)
+         musical-key (:snapshot/key snapshot)
+         bpm-status (if bpm :hypothesis :unmeasured)
+         key-status (if musical-key :hypothesis :unmeasured)
+         safe-egress (if (contains? egress-modes egress-mode) egress-mode :egress-off)
+         safe-model (if (and (string? model) (not (str/blank? model))) model default-model)
+         safe-seed (if (and (integer? seed) (>= seed 0) (<= seed 2147483647))
+                     seed
+                     (deterministic-seed snapshot))
+         safe-duration (clamp-duration-sec duration-sec)
+         prompt (if style-prompt
+                  (sanitize-style-prompt style-prompt)
+                  (build-style-prompt snapshot))
+         energy (round-3 (clamp (* 2.5 (double (or (:snapshot/rms-linear snapshot) 0.0))) 0.0 1.0))
+         id (or proposal-id (str "prop-" safe-seed "-" safe-duration))]
+     {:proposal/id id
+      :proposal/bpm bpm
+      :proposal/bpm-status bpm-status
+      :proposal/key musical-key
+      :proposal/key-status key-status
+      :proposal/energy energy
+      :proposal/style-prompt prompt
+      :proposal/duration-sec safe-duration
+      :proposal/seed safe-seed
+      :proposal/model safe-model
+      :proposal/epistemic-status :hypothesis
+      :proposal/egress-mode safe-egress
+      :proposal/raw-audio-bytes-sent 0})))
+
+(defn equal-power-gains
+  "Compute equal-power crossfade gains for Deck A (room) and Deck B (generated).
+  Endpoints 0.0 and 1.0 are exact; interior satisfies a^2 + b^2 == 1.0."
+  [x]
+  (let [pos (clamp (double (or x 0.0)) 0.0 1.0)]
+    (cond
+      (<= pos 0.0) {:deck-a 1.0 :deck-b 0.0}
+      (>= pos 1.0) {:deck-a 0.0 :deck-b 1.0}
+      :else (let [angle (* pos (/ (m-pi) 2.0))]
+              {:deck-a (m-cos angle)
+               :deck-b (m-sin angle)}))))
+
+(defn bpm-sync-rate
+  "Compute Deck B playbackRate to match target-bpm from source-bpm.
+  Returns 1.0 when either BPM is nil/unmeasured or non-positive; clamps result
+  to [0.75, 1.35]."
+  [source-bpm target-bpm]
+  (if (and (number? source-bpm) (pos? source-bpm)
+           (number? target-bpm) (pos? target-bpm))
+    (round-3 (clamp (/ (double target-bpm) (double source-bpm))
+                    min-playback-rate
+                    max-playback-rate))
+    1.0))
+
+(defn plan-deck-transition
+  "Build a bounded DeckTransitionPlan pairing a room snapshot with a proposal."
+  ([snapshot proposal] (plan-deck-transition snapshot proposal {}))
+  ([snapshot proposal {:keys [crossfade-sec filter-cutoff-hz loop-bars]
+                       :or {crossfade-sec 8.0
+                            filter-cutoff-hz 4200.0
+                            loop-bars 4}}]
+   (let [rate (bpm-sync-rate (:proposal/bpm proposal) (:snapshot/bpm snapshot))
+         xfade (round-1 (clamp (double (or crossfade-sec 8.0)) 2.0 16.0))
+         cutoff (round-1 (clamp (double (or filter-cutoff-hz 4200.0)) 120.0 18000.0))
+         bars (int (clamp (m-round (double (or loop-bars 4))) 1 16))]
+     {:plan/playback-rate rate
+      :plan/crossfade-sec xfade
+      :plan/crossfade-curve :equal-power
+      :plan/filter-cutoff-hz cutoff
+      :plan/loop-bars bars
+      :plan/epistemic-status :hypothesis
+      :plan/raw-audio-bytes-sent 0})))
+
+(defn valid-loopback-bridge-url?
+  "Accept strictly http://127.0.0.1:<port>/... or http://localhost:<port>/...
+  with port in 1..65535 excluding reserved Yataverse OSDK port 8788."
+  [url]
+  (if-not (string? url)
+    false
+    (let [trimmed (str/trim url)]
+      (if-let [[_ port-str] (str/re-matches #"^http://(?:127\.0\.0\.1|localhost):([0-9]{1,5})(?:/[^\s@#]*)?$" trimmed)]
+        (let [port #?(:clj (Long/parseLong port-str) :cljs (js/parseInt port-str 10))]
+          (and (>= port 1)
+               (<= port 65535)
+               (not= port reserved-yataverse-port)))
+        false))))
+
+(defn add-generated-track-clip
+  "Register a generated audio asset and append a validated clip onto `track-id`
+  (creating the track if absent). Keeps `daw/validate-project` clean."
+  [project {:keys [track-id track-name track-color asset-id asset-name sha256
+                   clip-id clip-name start-tick duration-sec]
+            :or {track-id "ai-dj"
+                 track-name "AI DJ"
+                 track-color "var(--hig-palette-green)"
+                 clip-name "AI DJ Stem"
+                 start-tick 0
+                 duration-sec default-duration-sec}}]
+  (let [with-asset (daw/register-asset project asset-id asset-name sha256)
+        clip {:clip/id clip-id
+              :clip/name clip-name
+              :clip/asset-id asset-id
+              :clip/start-tick (max 0 (long (or start-tick 0)))
+              :clip/length-ticks (max 1 (daw/seconds->ticks with-asset (max 0.1 (double (or duration-sec default-duration-sec)))))
+              :clip/source-offset-sec 0
+              :clip/fade-in-sec 0.01
+              :clip/fade-out-sec 0.03}
+        tracks (vec (:project/tracks with-asset))
+        exists? (some #(= track-id (:track/id %)) tracks)]
+    (if exists?
+      (update with-asset :project/tracks
+              (fn [ts]
+                (mapv (fn [t]
+                        (if (= track-id (:track/id t))
+                          (update t :track/clips (fnil conj []) clip)
+                          t))
+                      ts)))
+      (update with-asset :project/tracks
+              (fnil conj [])
+              {:track/id track-id
+               :track/name track-name
+               :track/color track-color
+               :track/gain 0.8
+               :track/clips [clip]}))))

@@ -6,6 +6,7 @@
                               [kami.app-daw.route :as route]
                               [kami.app-daw.theme :as theme]
                               [kami.app-daw.asset-sources :as asset-sources]
+                              [kami.app-daw.listen :as listen]
                               ["fflate" :refer [zipSync unzipSync strToU8 strFromU8]]))
 (def sample (daw/project {:project/id "demo-song" :project/name "夜明けの波形"
  :project/tracks [{:track/id "drums" :track/name "Drums" :track/color (theme/track-color 0) :track/gain 0.82
@@ -19,7 +20,13 @@
   ;; (scripts/gen-page.cljk): injecting it with JavaScript meant the reader it
   ;; addresses never saw it.
   (html/html [:meta {:name "kotoba:app-shell" :content "kami-daw single-page dads"}]))
-(defonce state (r/atom {:project sample :history daw/empty-history :history-replaying? false :clip-drag nil :clip-preview nil :playing? false :tick 1440 :selected "beat-a" :meter-db -96 :cutoff 4200 :delay 0.12 :exporting? false :analyzing? false :loudness-report nil :normalize-export? true :target-lufs -14 :true-peak-ceiling-db -1 :stem-exporting nil :stem-bundle-exporting? false :directory-searching? false :directory-result nil :recording nil :recording-loop nil :recording-cancelled? false :input-monitoring? false :input-monitor-active? false :input-monitor-gain 0.35 :input-monitor-db -96 :recording-error nil :plugin-package-status nil :project-error nil :recovered? false :punch-length-ticks 960 :loop-takes 3 :mackie-bank 0 :mackie-profile :auto :mackie-active-profile :generic-mcu :mackie-touched-strips #{} :buffers {} :assets {} :network-source-status "Not loaded" :network-sources []}))
+(def initial-dj-snapshot
+  (listen/build-feature-snapshot
+   {:rms-linear 0.0 :spectral-centroid-hz 0.0 :band-low 0.0 :band-mid 0.0 :band-high 0.0
+    :chroma (vec (repeat 12 0.0)) :onset-times-sec [] :window-sec 8.0 :source-mode :room-loop}))
+(defonce state (r/atom {:project sample :history daw/empty-history :history-replaying? false :clip-drag nil :clip-preview nil :playing? false :tick 1440 :selected "beat-a" :meter-db -96 :cutoff 4200 :delay 0.12 :exporting? false :analyzing? false :loudness-report nil :normalize-export? true :target-lufs -14 :true-peak-ceiling-db -1 :stem-exporting nil :stem-bundle-exporting? false :directory-searching? false :directory-result nil :recording nil :recording-loop nil :recording-cancelled? false :input-monitoring? false :input-monitor-active? false :input-monitor-gain 0.35 :input-monitor-db -96 :recording-error nil :plugin-package-status nil :project-error nil :recovered? false :punch-length-ticks 960 :loop-takes 3 :mackie-bank 0 :mackie-profile :auto :mackie-active-profile :generic-mcu :mackie-touched-strips #{} :buffers {} :assets {} :network-source-status "Not loaded" :network-sources [] :dj {:listening? false :input-mode :room-loop :snapshot initial-dj-snapshot :transition nil :proposal (listen/propose-generation initial-dj-snapshot) :plan (listen/plan-deck-transition initial-dj-snapshot (listen/propose-generation initial-dj-snapshot)) :bridge-consent? false :bridge-url "http://127.0.0.1:18791/generate" :generating? false :deck-b-playing? false :deck-b-source nil :deck-b-label nil :deck-b-buffer nil :deck-b-blob nil :crossfade 0.0 :filter-cutoff-hz 18000 :bpm-sync? true :deck-b-loop? true :status "Idle (egress-off; rawAudioBytesSent=0)" :error nil}}))
+(defonce listen-timer (atom nil))
+(defonce listen-tracker (atom nil))
 (defonce bench-run (r/atom (or (bench/restore) (bench/initial-run))))
 (defn bench-panel [] (let [run @bench-run actor (bench/actor run)] [:aside.bench-panel {:aria-label "User test actor loop"} [:strong "User test loop"] [:select {:value (:actor-id run) :on-change #(do (swap! bench-run assoc :actor-id (.. % -target -value) :task-index 0) (bench/persist! @bench-run))} (for [{:keys [id label kind]} bench/actors] ^{:key id} [:option {:value id} (str label " • " (name kind))])] [:p (str "Task " (inc (:task-index run)) "/" (count (:tasks actor)) ": " (bench/current-task run))] (dds/button "Log observation" {:type :outline :size "sm" :attrs {:on-click #(bench/record! bench-run :observation {:note "manual observation"})}}) (dds/button "Pass / next task" {:type :outline :size "sm" :attrs {:on-click #(bench/complete-task! bench-run true 0)}}) (dds/button "Fail / next task" {:type :outline :size "sm" :attrs {:on-click #(bench/complete-task! bench-run false 1)}}) [:textarea {:placeholder "Participant feedback" :aria-label "Participant feedback" :on-blur #(bench/feedback! bench-run (.. % -target -value) :friction 0)}] (dds/button "Export EDN" {:type :outline :size "sm" :attrs {:on-click #(bench/export! @bench-run)}}) [:small (str "events=" (count (:events run)) " • session=" (:session-id run))]]))
 (defonce meter-timer (atom nil))
@@ -646,14 +653,371 @@
   (let [{:keys [project history]} (daw/redo-project (:project @state) (:history @state))]
     (swap! state assoc :project project :history history :history-replaying? true)
     (swap! state assoc :history-replaying? false)))
+(declare stop-dj-listening!)
 (defn install-shortcuts! []
   (when-not @shortcuts-installed?
     (.addEventListener js/window "keydown"
       (fn [event]
         (when (and (or (.-metaKey event) (.-ctrlKey event)) (= "z" (.toLowerCase (.-key event))))
           (.preventDefault event) (if (.-shiftKey event) (redo!) (undo!)))))
-    (.addEventListener js/window "beforeunload" (fn [_] (stop-input-monitor!) (disconnect-midi!)))
+    (.addEventListener js/window "beforeunload"
+      (fn [_] (stop-input-monitor!) (stop-dj-listening!) (audio/stop-dj-all!) (disconnect-midi!)))
     (reset! shortcuts-installed? true)))
+
+;; --- AWAI-5008: AI DJ Agent (Listen -> Propose -> Generate -> Mix) ----------
+
+(defn- dj-playback-rate [dj]
+  (if (:bpm-sync? dj)
+    (listen/bpm-sync-rate (get-in dj [:proposal :proposal/bpm])
+                          (get-in dj [:snapshot :snapshot/bpm]))
+    1.0))
+
+(defn stop-dj-listening! []
+  (when @listen-timer
+    (js/clearInterval @listen-timer)
+    (reset! listen-timer nil))
+  (reset! listen-tracker nil)
+  (audio/stop-listening!)
+  (swap! state update :dj assoc :listening? false :deck-b-playing? false :status "Stopped (rawAudioBytesSent=0)"))
+
+(defn start-dj-listening! []
+  (let [dj (:dj @state)
+        mode (:input-mode dj)
+        imported-buf (when (= mode :imported-track)
+                       (first (vals (:buffers @state))))]
+    (swap! state update :dj assoc :error nil :status "Starting local listener…")
+    (-> (audio/start-listening! {:mode mode
+                                 :buffer imported-buf
+                                 :crossfade (:crossfade dj)
+                                 :cutoff-hz (:filter-cutoff-hz dj)})
+        (.then (fn [_]
+                 (reset! listen-tracker nil)
+                 (when @listen-timer (js/clearInterval @listen-timer))
+                 (reset! listen-timer
+                         (js/setInterval
+                          #(when-let [{:keys [snapshot transition tracker]} (audio/sample-listen-frame! @listen-tracker)]
+                             (reset! listen-tracker tracker)
+                             (swap! state update :dj assoc :snapshot snapshot :transition transition))
+                          40))
+                 (swap! state update :dj assoc :listening? true
+                        :status (str "Listening locally (" (name mode) ", rawAudioBytesSent=0)"))))
+        (.catch (fn [err]
+                  (stop-dj-listening!)
+                  (swap! state update :dj assoc :error (str "Listen failed: " (.-message err))
+                         :status "Idle (egress-off)"))))))
+
+(defn refresh-dj-proposal! []
+  (let [dj (:dj @state)
+        snap (or (:snapshot dj) initial-dj-snapshot)
+        egress (if (:bridge-consent? dj) :loopback-bridge :egress-off)
+        proposal (listen/propose-generation snap {:duration-sec (get-in dj [:proposal :proposal/duration-sec] 8)
+                                                  :model (get-in dj [:proposal :proposal/model] listen/default-model)
+                                                  :egress-mode egress})
+        plan (listen/plan-deck-transition snap proposal {:filter-cutoff-hz (:filter-cutoff-hz dj)})]
+    (swap! state update :dj assoc :proposal proposal :plan plan :error nil
+           :status (str "Proposal updated from local features (rawAudioBytesSent=0)"))))
+
+(defn generate-offline-preview! []
+  (let [proposal (get-in @state [:dj :proposal])]
+    (swap! state update :dj assoc :generating? true :error nil :status "Rendering OFFLINE SYNTH PREVIEW (not MusicGen)…")
+    (-> (audio/synthesize-offline-preview! proposal)
+        (.then (fn [{:keys [buffer wav-blob source label]}]
+                 (swap! state update :dj assoc
+                        :generating? false
+                        :deck-b-buffer buffer
+                        :deck-b-blob wav-blob
+                        :deck-b-source source
+                        :deck-b-label label
+                        :status (str label " ready on Deck B (" (:proposal/duration-sec proposal) " s)"))))
+        (.catch (fn [err]
+                  (swap! state update :dj assoc :generating? false
+                         :error (str "Offline preview failed: " (.-message err))))))))
+
+(defn- handle-bridge-wav! [proposal ab]
+  (let [blob (js/Blob. #js [ab] #js {:type "audio/wav"})]
+    (-> (audio/decode-array-buffer! ab)
+        (.then (fn [buffer]
+                 (swap! state update :dj assoc
+                        :generating? false
+                        :deck-b-buffer buffer
+                        :deck-b-blob blob
+                        :deck-b-source :loopback-bridge
+                        :deck-b-label (str "LOOPBACK BRIDGE — " (:proposal/model proposal))
+                        :status "Bridge WAV loaded onto Deck B (rawAudioBytesSent=0)"))))))
+
+(defn- handle-bridge-response! [proposal resp]
+  (let [ctype (or (.get (.-headers resp) "content-type") "")]
+    (cond
+      (not (.-ok resp))
+      (-> (.text resp)
+          (.then (fn [txt] (throw (js/Error. (str "Bridge HTTP " (.-status resp) ": " txt))))))
+
+      (.includes ctype "audio/wav")
+      (-> (.arrayBuffer resp)
+          (.then #(handle-bridge-wav! proposal %)))
+
+      :else
+      (-> (.json resp)
+          (.then (fn [receipt]
+                   (swap! state update :dj assoc
+                          :generating? false
+                          :status (str "Bridge " (or (aget receipt "mode") "dry-run")
+                                       " receipt (no WAV returned; start bridge with --allow-exec for audio-gen)"))))))))
+
+(defn generate-via-bridge! []
+  (let [dj (:dj @state)
+        url (:bridge-url dj)
+        proposal (:proposal dj)]
+    (cond
+      (not (:bridge-consent? dj))
+      (swap! state update :dj assoc :error "Enable explicit loopback consent before calling bridge (egress-off).")
+
+      (not (listen/valid-loopback-bridge-url? url))
+      (swap! state update :dj assoc :error "Bridge URL must be http://127.0.0.1:<port>/... or http://localhost:<port>/... (port 8788 reserved).")
+
+      :else
+      (let [payload #js {:proposalId (:proposal/id proposal)
+                         :stylePrompt (listen/sanitize-style-prompt (:proposal/style-prompt proposal))
+                         :bpm (:proposal/bpm proposal)
+                         :key (:proposal/key proposal)
+                         :energy (:proposal/energy proposal)
+                         :durationSec (listen/clamp-duration-sec (:proposal/duration-sec proposal))
+                         :seed (:proposal/seed proposal)
+                         :model (:proposal/model proposal)
+                         :egressMode "loopback-bridge"
+                         :consentGranted true
+                         :rawAudioBytesSent 0
+                         :epistemicStatus "hypothesis"}]
+        (swap! state update :dj assoc :generating? true :error nil :status "Sending metadata-only proposal to loopback bridge…")
+        (-> (js/fetch url #js {:method "POST"
+                               :headers #js {"content-type" "application/json"}
+                               :body (js/JSON.stringify payload)})
+            (.then #(handle-bridge-response! proposal %))
+            (.catch (fn [err]
+                      (swap! state update :dj assoc :generating? false
+                             :error (str "Bridge request failed (no silent fallback): " (.-message err))))))))))
+
+(defn toggle-deck-b! []
+  (let [dj (:dj @state)]
+    (if (:deck-b-playing? dj)
+      (do (audio/stop-dj-deck-b!)
+          (swap! state update :dj assoc :deck-b-playing? false))
+      (when-let [buffer (:deck-b-buffer dj)]
+        (let [rate (dj-playback-rate dj)]
+          (audio/start-dj-deck-b! buffer {:playback-rate rate
+                                          :loop? (:deck-b-loop? dj)
+                                          :crossfade (:crossfade dj)
+                                          :cutoff-hz (:filter-cutoff-hz dj)})
+          (swap! state update :dj assoc :deck-b-playing? true
+                 :status (str "Deck B playing (rate " (.toFixed rate 2) "x, " (or (:deck-b-label dj) "loaded") ")")))))))
+
+(defn set-dj-crossfade! [value]
+  (let [x (max 0.0 (min 1.0 value))]
+    (swap! state update :dj assoc :crossfade x)
+    (audio/set-dj-crossfade! x)))
+
+(defn set-dj-filter-cutoff! [hz]
+  (let [cutoff (max 120.0 (min 18000.0 hz))]
+    (swap! state update :dj assoc :filter-cutoff-hz cutoff)
+    (audio/set-dj-filter-cutoff! cutoff)))
+
+(defn toggle-bpm-sync! []
+  (let [next-sync (not (get-in @state [:dj :bpm-sync?]))]
+    (swap! state update :dj assoc :bpm-sync? next-sync)
+    (audio/set-dj-deck-b-rate! (dj-playback-rate (:dj @state)))))
+
+(defn toggle-deck-b-loop! []
+  (let [next-loop (not (get-in @state [:dj :deck-b-loop?]))]
+    (swap! state update :dj assoc :deck-b-loop? next-loop)
+    (audio/set-dj-deck-b-loop! next-loop)))
+
+(defn send-deck-b-to-track! []
+  (let [dj (:dj @state)
+        blob (:deck-b-blob dj)
+        buffer (:deck-b-buffer dj)]
+    (when (and blob buffer)
+      (let [ts (.now js/Date)
+            asset-id (str "dj-asset:" ts)
+            clip-id (str "dj-clip:" ts)
+            label (or (:deck-b-label dj) "AI DJ Stem")
+            dur (.-duration buffer)]
+        (-> (sha256-file! blob)
+            (.then (fn [sha256]
+                     (swap! state (fn [s]
+                                    (-> s
+                                        (assoc-in [:buffers asset-id] buffer)
+                                        (assoc-in [:assets asset-id] {:name (str clip-id ".wav")
+                                                                      :type "audio/wav"
+                                                                      :sha256 sha256
+                                                                      :blob blob
+                                                                      :waveform (audio/waveform buffer 48)})
+                                        (update :project listen/add-generated-track-clip
+                                                {:track-id "ai-dj"
+                                                 :track-name "AI DJ"
+                                                 :track-color (theme/track-color 3)
+                                                 :asset-id asset-id
+                                                 :asset-name (str clip-id ".wav")
+                                                 :sha256 sha256
+                                                 :clip-id clip-id
+                                                 :clip-name label
+                                                 :start-tick (:tick s)
+                                                 :duration-sec dur})
+                                        (update :dj assoc :status (str "Sent to AI DJ track: " clip-id))))))))))))
+
+(defn dj-panel []
+  (let [dj (:dj @state)
+        snap (:snapshot dj)
+        trans (:transition dj)
+        prop (:proposal dj)
+        {:keys [low mid high]} (:snapshot/bands snap)
+        {:keys [deck-a deck-b]} (listen/equal-power-gains (:crossfade dj))
+        rate (dj-playback-rate dj)
+        bridge-ok? (and (:bridge-consent? dj) (listen/valid-loopback-bridge-url? (:bridge-url dj)))]
+    [:section.daw-dj {:aria-label "Listen and Generate AI DJ"}
+     [:div.daw-dj-header
+      [:h2 "Listen & Generate (AI DJ)"]
+      [:span.daw-dj-badge (str "rawAudioBytesSent=" (:snapshot/raw-audio-bytes-sent snap 0))]
+      [:span.daw-dj-badge (str "egress=" (name (if (:bridge-consent? dj) :loopback-bridge :egress-off)))]
+      [:span.daw-spacer]
+      [:select {:value (name (:input-mode dj))
+                :aria-label "DJ listen source"
+                :disabled (:listening? dj)
+                :on-change #(swap! state update :dj assoc :input-mode (keyword (.. % -target -value)))}
+       [:option {:value "room-loop"} "Room Loop (simulated)"]
+       [:option {:value "imported-track"} "Imported Track"]
+       [:option {:value "microphone"} "Microphone / Line-in"]]
+      (dds/button (if (:listening? dj) "■ Stop listening" "● Start listening")
+                  {:type :outline :size "sm"
+                   :attrs {:aria-label "Toggle AI DJ listening"
+                           :on-click #(if (:listening? dj) (stop-dj-listening!) (start-dj-listening!))}})]
+     [:div.daw-dj-grid
+      ;; Card 1: Local Listen Feature Readout
+      [:div.daw-dj-card
+       [:strong "1. Local Room Analysis"]
+       [:div.daw-dj-badges
+        [:span.daw-dj-badge (if-let [bpm (:snapshot/bpm snap)]
+                              (str "BPM " (.toFixed bpm 1) " (conf " (.toFixed (:snapshot/bpm-confidence snap 0) 2) ")")
+                              "BPM unmeasured")]
+        [:span.daw-dj-badge (if-let [k (:snapshot/key snap)]
+                              (str "Key* " k " (" (.toFixed (:snapshot/key-confidence snap 0) 2) ")")
+                              "Key* unmeasured")]
+        [:span.daw-dj-badge (str "RMS " (.toFixed (:snapshot/rms-dbfs snap -96.0) 1) " dBFS")]
+        [:span.daw-dj-badge (str "Centroid " (.toFixed (:snapshot/spectral-centroid-hz snap 0.0) 0) " Hz")]
+        [:span.daw-dj-badge (str "Onsets " (.toFixed (:snapshot/onset-density snap 0.0) 2) "/s")]]
+       [:div.daw-dj-bands
+        [:div [:small (str "Low " (.toFixed (* 100 (or low 0.0)) 0) "%")]
+         [:div.daw-dj-bar [:div.daw-dj-bar-fill {:style {:width (str (* 100 (or low 0.0)) "%")}}]]]
+        [:div [:small (str "Mid " (.toFixed (* 100 (or mid 0.0)) 0) "%")]
+         [:div.daw-dj-bar [:div.daw-dj-bar-fill {:style {:width (str (* 100 (or mid 0.0)) "%")}}]]]
+        [:div [:small (str "High " (.toFixed (* 100 (or high 0.0)) 0) "%")]
+         [:div.daw-dj-bar [:div.daw-dj-bar-fill {:style {:width (str (* 100 (or high 0.0)) "%")}}]]]]
+       (when (:transition/detected? trans)
+         [:div.daw-dj-alert {:role "status"}
+          (str "Transition alert (" (name (:transition/severity trans)) "): "
+               (apply str (interpose ", " (map name (:transition/reasons trans))))
+               " • Δ" (.toFixed (:transition/rms-delta-db trans 0) 1) " dB")])
+       [:small.daw-dj-provenance "*Heuristic hypothesis; zero raw audio leaves this browser."]]
+      ;; Card 2: Proposal & Generation
+      [:div.daw-dj-card
+       [:strong "2. Generation Proposal (hypothesis)"]
+       [:label "Prompt (artist-free)"
+        [:textarea {:value (:proposal/style-prompt prop)
+                    :aria-label "AI DJ generation prompt"
+                    :max-length listen/max-prompt-length
+                    :on-change #(let [val (.. % -target -value)]
+                                  (swap! state assoc-in [:dj :proposal :proposal/style-prompt] val))}]]
+       [:div.daw-row.daw-dj-fields
+        [:label "BPM"
+         [:input.daw-dj-input-bpm {:type "number" :min 60 :max 190 :step 0.5
+                                   :value (or (:proposal/bpm prop) "")
+                                   :placeholder "auto"
+                                   :aria-label "AI DJ proposal BPM"
+                                   :on-change #(let [v (js/parseFloat (.. % -target -value))]
+                                                 (swap! state update-in [:dj :proposal] assoc
+                                                        :proposal/bpm (if (js/Number.isFinite v) v nil)
+                                                        :proposal/bpm-status (if (js/Number.isFinite v) :hypothesis :unmeasured)))}]]
+        [:label "Sec"
+         [:input.daw-dj-input-sec {:type "number" :min listen/min-duration-sec :max listen/max-duration-sec :step 1
+                                   :value (:proposal/duration-sec prop)
+                                   :aria-label "AI DJ proposal duration seconds"
+                                   :on-change #(let [v (listen/clamp-duration-sec (js/parseInt (.. % -target -value) 10))]
+                                                 (swap! state assoc-in [:dj :proposal :proposal/duration-sec] v))}]]
+        [:label "Seed"
+         [:input.daw-dj-input-seed {:type "number" :min 0 :max 2147483647 :step 1
+                                    :value (:proposal/seed prop)
+                                    :aria-label "AI DJ proposal seed"
+                                    :on-change #(let [v (js/parseInt (.. % -target -value) 10)]
+                                                  (when (js/Number.isFinite v)
+                                                    (swap! state assoc-in [:dj :proposal :proposal/seed] (max 0 v))))}]]]
+       [:div.daw-dj-consent
+        [:label [:input {:type "checkbox"
+                         :checked (boolean (:bridge-consent? dj))
+                         :aria-label "Consent to loopback bridge metadata request"
+                         :on-change #(let [checked (.. % -target -checked)]
+                                       (swap! state update :dj assoc :bridge-consent? checked))}]
+         "Consent loopback bridge"]
+        [:input.daw-dj-url {:type "text"
+                            :value (:bridge-url dj)
+                            :aria-label "Loopback bridge URL"
+                            :on-change #(let [val (.. % -target -value)]
+                                          (swap! state update :dj assoc :bridge-url val))}]]
+       [:div.daw-row.daw-dj-actions
+        (dds/button "Propose from Room"
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Refresh AI DJ proposal from room features"
+                             :on-click refresh-dj-proposal!}})
+        (dds/button "Generate via Bridge"
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Generate music via loopback bridge"
+                             :disabled (or (:generating? dj) (not bridge-ok?))
+                             :on-click generate-via-bridge!}})
+        (dds/button (if (:generating? dj) "Rendering…" "Offline Synth Preview")
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Render explicit offline synth preview"
+                             :disabled (:generating? dj)
+                             :on-click generate-offline-preview!}})]
+       [:small.daw-dj-provenance
+        (str "Model: " (:proposal/model prop) " • Offline Synth Preview is NOT MusicGen.")]]
+      ;; Card 3: 2-Deck DJ Mixer
+      [:div.daw-dj-card
+       [:strong "3. Deck A (Room) ↔ Deck B (Generated)"]
+       [:label (str "Crossfader A " (.toFixed (* 100 deck-a) 0) "% / B " (.toFixed (* 100 deck-b) 0) "%")
+        [:input {:type "range" :min 0 :max 1 :step 0.01 :value (:crossfade dj)
+                 :aria-label "DJ equal-power crossfader"
+                 :on-change #(set-dj-crossfade! (js/parseFloat (.. % -target -value)))}]]
+       [:label (str "DJ Lowpass Filter " (.toFixed (:filter-cutoff-hz dj) 0) " Hz")
+        [:input {:type "range" :min 120 :max 18000 :step 20 :value (:filter-cutoff-hz dj)
+                 :aria-label "DJ filter cutoff Hz"
+                 :on-change #(set-dj-filter-cutoff! (js/parseFloat (.. % -target -value)))}]]
+       [:div.daw-dj-badges
+        [:span.daw-dj-badge (str "Rate " (.toFixed rate 2) "x")]
+        (when-let [lbl (:deck-b-label dj)]
+          [:span.daw-dj-badge lbl])]
+       [:div.daw-row.daw-dj-actions
+        (dds/button (if (:deck-b-playing? dj) "■ Stop Deck B" "▶ Play Deck B")
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Toggle Deck B playback"
+                             :disabled (nil? (:deck-b-buffer dj))
+                             :on-click toggle-deck-b!}})
+        (dds/button (if (:bpm-sync? dj) "BPM Sync ✓" "BPM Sync")
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Toggle Deck B BPM sync"
+                             :aria-pressed (str (boolean (:bpm-sync? dj)))
+                             :on-click toggle-bpm-sync!}})
+        (dds/button (if (:deck-b-loop? dj) "Loop ✓" "Loop")
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Toggle Deck B loop"
+                             :aria-pressed (str (boolean (:deck-b-loop? dj)))
+                             :on-click toggle-deck-b-loop!}})
+        (dds/button "Send to Track"
+                    {:type :outline :size "sm"
+                     :attrs {:aria-label "Send Deck B audio to AI DJ DAW track"
+                             :disabled (nil? (:deck-b-buffer dj))
+                             :on-click send-deck-b-to-track!}})]]]
+     (when-let [err (:error dj)]
+       [:div.daw-dj-alert {:role "alert"} err])
+     (when-let [status (:status dj)]
+       [:small.daw-dj-provenance {:aria-label "AI DJ status"} status])]))
 (defn set-automation! [track endpoint gain]
   (let [end-tick (daw/duration-ticks (:project @state))
         current (or (:track/gain-automation track)
@@ -1097,6 +1461,7 @@
      [:label "Source offset" [:input {:type "number" :min 0 :step 0.05 :value (or (:clip/source-offset-sec clip) 0) :on-change #(edit-selected! :source-offset-sec (js/parseFloat (.. % -target -value)))}]]
      [:label "Fade in" [:input {:type "number" :min 0 :step 0.05 :value (or (:clip/fade-in-sec clip) 0.02) :on-change #(edit-selected! :fade-in-sec (js/parseFloat (.. % -target -value)))}]]
      [:label "Fade out" [:input {:type "number" :min 0 :step 0.05 :value (or (:clip/fade-out-sec clip) 0.05) :on-change #(edit-selected! :fade-out-sec (js/parseFloat (.. % -target -value)))}]]])
+  [dj-panel]
   [:section.daw-editor [:div.daw-ruler [:span "1"] [:span "2"] [:span "3"] [:span "4"]]
    (for [track (:project/tracks project)] ^{:key (:track/id track)} [track-row track total])
    [:input.daw-scrub {:type "range" :min 0 :max total :value tick :on-change #(swap! state assoc :tick (js/parseInt (.. % -target -value)))}]]

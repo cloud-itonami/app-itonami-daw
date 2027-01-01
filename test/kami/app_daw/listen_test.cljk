@@ -1,0 +1,137 @@
+(ns kami.app-daw.listen-test
+  (:require [kotoba.test :refer [deftest is testing]]
+            [kami.app-daw.core :as daw]
+            [kami.app-daw.listen :as listen]))
+
+(defn- approx= [a b eps]
+  (<= (#?(:clj Math/abs :cljs js/Math.abs) (- (double a) (double b))) eps))
+
+(deftest feature-extraction-and-unmeasured-preservation
+  (testing "silence yields zero rms, -96 dBFS, nil unmeasured BPM and key"
+    (let [snap (listen/build-feature-snapshot
+                {:rms-linear (listen/rms-linear [0.0 0.0 0.0 0.0])
+                 :spectral-centroid-hz 0.0
+                 :band-low 0.0 :band-mid 0.0 :band-high 0.0
+                 :chroma (vec (repeat 12 0.0))
+                 :onset-times-sec []
+                 :window-sec 8.0
+                 :source-mode :room-loop})]
+      (is (= 0.0 (:snapshot/rms-linear snap)))
+      (is (= -96.0 (:snapshot/rms-dbfs snap)))
+      (is (nil? (:snapshot/bpm snap)))
+      (is (= :unmeasured (:snapshot/bpm-status snap)))
+      (is (nil? (:snapshot/key snap)))
+      (is (= :unmeasured (:snapshot/key-status snap)))
+      (is (= 0 (:snapshot/raw-audio-bytes-sent snap)))))
+
+  (testing "irregular or sparse onsets leave BPM as nil / unmeasured rather than fabricating 0"
+    (let [sparse (listen/estimate-bpm [0.5 1.0])
+          chaotic (listen/estimate-bpm [0.1 0.31 1.12 1.38 2.45 2.71 3.92])]
+      (is (nil? (:bpm/value sparse)))
+      (is (= :unmeasured (:bpm/epistemic-status sparse)))
+      (is (nil? (:bpm/value chaotic)))
+      (is (= :unmeasured (:bpm/epistemic-status chaotic)))))
+
+  (testing "steady 120 BPM onsets yield ~120 BPM with hypothesis status"
+    (let [onsets [0.0 0.5 1.0 1.5 2.0 2.5 3.0 3.5]
+          est (listen/estimate-bpm onsets)]
+      (is (number? (:bpm/value est)))
+      (is (approx= 120.0 (:bpm/value est) 1.0))
+      (is (= :hypothesis (:bpm/epistemic-status est)))
+      (is (>= (:bpm/confidence est) listen/bpm-confidence-threshold))))
+
+  (testing "spectral features compute centroid, band ratios, and normalized chroma"
+    (let [mags (vec (for [i (range 64)]
+                      (if (= i 10) 1.0 0.0)))
+          spec (listen/spectral-features mags 44100 1024)]
+      (is (approx= (* 10 (/ 44100.0 1024.0)) (:feature/spectral-centroid-hz spec) 0.5))
+      (is (approx= 1.0 (+ (:feature/band-low spec) (:feature/band-mid spec) (:feature/band-high spec)) 0.01))
+      (is (approx= 1.0 (reduce + 0.0 (:feature/chroma spec)) 0.01)))))
+
+(deftest generation-proposal-determinism-and-safety
+  (let [snap (listen/build-feature-snapshot
+              {:rms-linear 0.18
+               :spectral-centroid-hz 1450.0
+               :band-low 0.45 :band-mid 0.35 :band-high 0.20
+               :chroma [0.25 0.0 0.18 0.0 0.20 0.05 0.0 0.22 0.0 0.10 0.0 0.0]
+               :onset-times-sec [0.0 0.5 1.0 1.5 2.0 2.5 3.0 3.5]
+               :window-sec 4.0
+               :source-mode :room-loop})
+        p1 (listen/propose-generation snap)
+        p2 (listen/propose-generation snap)]
+    (is (= p1 p2))
+    (is (= :hypothesis (:proposal/epistemic-status p1)))
+    (is (= :egress-off (:proposal/egress-mode p1)))
+    (is (= 0 (:proposal/raw-audio-bytes-sent p1)))
+    (is (= "musicgen-small" (:proposal/model p1)))
+    (is (<= listen/min-duration-sec (:proposal/duration-sec p1) listen/max-duration-sec))
+    (is (not (listen/contains-impersonation-cue? (:proposal/style-prompt p1))))
+    (is (<= (count (:proposal/style-prompt p1)) listen/max-prompt-length)))
+
+  (testing "unmeasured snapshot preserves nil BPM in proposal and sanitizes impersonation prompts"
+    (let [empty-snap (listen/build-feature-snapshot {:rms-linear 0.05 :window-sec 4.0})
+          prop (listen/propose-generation empty-snap {:duration-sec 99
+                                                      :style-prompt "ambient pad in the style of FamousArtist"})]
+      (is (nil? (:proposal/bpm prop)))
+      (is (= :unmeasured (:proposal/bpm-status prop)))
+      (is (= listen/max-duration-sec (:proposal/duration-sec prop)))
+      (is (not (listen/contains-impersonation-cue? (:proposal/style-prompt prop))))
+      (is (= listen/default-neutral-prompt (:proposal/style-prompt prop))))))
+
+(deftest equal-power-crossfade-and-bpm-sync
+  (testing "endpoints are exact and interior maintains unity power"
+    (is (= {:deck-a 1.0 :deck-b 0.0} (listen/equal-power-gains 0.0)))
+    (is (= {:deck-a 1.0 :deck-b 0.0} (listen/equal-power-gains -0.5)))
+    (is (= {:deck-a 0.0 :deck-b 1.0} (listen/equal-power-gains 1.0)))
+    (is (= {:deck-a 0.0 :deck-b 1.0} (listen/equal-power-gains 2.0)))
+    (doseq [x [0.0 0.25 0.5 0.75 1.0]]
+      (let [{:keys [deck-a deck-b]} (listen/equal-power-gains x)
+            power (+ (* deck-a deck-a) (* deck-b deck-b))]
+        (is (approx= 1.0 power 1.0e-9)))))
+
+  (testing "BPM sync clamps playbackRate to [0.75, 1.35] and stays neutral when missing"
+    (is (= 1.0 (listen/bpm-sync-rate nil 120)))
+    (is (= 1.0 (listen/bpm-sync-rate 120 nil)))
+    (is (= 1.0 (listen/bpm-sync-rate 0 120)))
+    (is (= 1.0 (listen/bpm-sync-rate 120 120)))
+    (is (= 0.75 (listen/bpm-sync-rate 200 100)))
+    (is (= 1.35 (listen/bpm-sync-rate 80 180)))
+    (is (approx= 1.05 (listen/bpm-sync-rate 120 126) 0.001))))
+
+(deftest transition-change-detection
+  (let [quiet {:snapshot/rms-dbfs -28.0 :snapshot/spectral-centroid-hz 800.0}
+        loud-bright {:snapshot/rms-dbfs -14.0 :snapshot/spectral-centroid-hz 2100.0}
+        subtle {:snapshot/rms-dbfs -26.5 :snapshot/spectral-centroid-hz 860.0}
+        silent-a {:snapshot/rms-dbfs -80.0 :snapshot/spectral-centroid-hz 100.0}
+        silent-b {:snapshot/rms-dbfs -65.0 :snapshot/spectral-centroid-hz 3000.0}]
+    (is (true? (:transition/detected? (listen/detect-transition quiet loud-bright))))
+    (is (= :major (:transition/severity (listen/detect-transition quiet loud-bright))))
+    (is (false? (:transition/detected? (listen/detect-transition quiet subtle))))
+    (is (false? (:transition/detected? (listen/detect-transition silent-a silent-b))))))
+
+(deftest loopback-url-and-track-clip-integration
+  (testing "loopback validator rejects external hosts, https, credentials, and port 8788"
+    (is (true? (listen/valid-loopback-bridge-url? "http://127.0.0.1:18791/generate")))
+    (is (true? (listen/valid-loopback-bridge-url? "http://localhost:18791/generate")))
+    (is (false? (listen/valid-loopback-bridge-url? "http://127.0.0.1:8788/generate")))
+    (is (false? (listen/valid-loopback-bridge-url? "https://127.0.0.1:18791/generate")))
+    (is (false? (listen/valid-loopback-bridge-url? "http://100.82.98.110:18791/generate")))
+    (is (false? (listen/valid-loopback-bridge-url? "http://user:pw@127.0.0.1:18791/generate"))))
+
+  (testing "add-generated-track-clip yields a project passing daw/validate-project"
+    (let [base (daw/project {:project/id "dj-test" :project/name "DJ Test" :project/tracks []})
+          updated (listen/add-generated-track-clip
+                   base
+                   {:track-id "ai-dj"
+                    :track-name "AI DJ"
+                    :track-color "var(--hig-palette-green)"
+                    :asset-id "dj:1"
+                    :asset-name "preview.wav"
+                    :sha256 (apply str (repeat 64 "a"))
+                    :clip-id "dj-clip-1"
+                    :clip-name "Offline Preview"
+                    :start-tick 0
+                    :duration-sec 8})]
+      (is (empty? (daw/validate-project updated)))
+      (is (= 1 (count (:project/tracks updated))))
+      (is (= "dj:1" (get-in updated [:project/tracks 0 :track/clips 0 :clip/asset-id]))))))
